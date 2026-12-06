@@ -259,8 +259,11 @@
       const isScene = line[0] === 'scene';
       const showStill = isScene && line[3] === 'admission-still';
       stage().classList.toggle('has-still', showStill);
-      const still = byId('vnStill');
-      if (still) still.hidden = !showStill;
+      stage().style.backgroundImage = showStill
+        ? "linear-gradient(180deg,rgba(255,255,255,.04),rgba(20,20,30,.12)),url('/study/assets/mei-admission.webp')"
+        : '';
+      stage().style.backgroundSize = showStill ? 'cover' : '';
+      stage().style.backgroundPosition = showStill ? 'center 38%' : '';
       const portrait = byId('vnPortrait');
       if (isScene) {
         stage().dataset.bg = line[1];
