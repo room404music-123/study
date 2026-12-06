@@ -202,7 +202,7 @@ h1{font-size:clamp(25px,6vw,34px);line-height:1.4;letter-spacing:.03em;margin:7p
     return hours + '<small>時間</small> ' + minutes + '<small>分</small>';
   };
   function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-  function getUnlockedCount() { return Math.floor(state.totalSeconds / EPISODE_INTERVAL) + 1; }
+  function getUnlockedCount() { return Math.min(3, Math.floor(state.totalSeconds / EPISODE_INTERVAL) + 1); }
   function render() {
     $('sessionTimer').textContent = formatClock(state.sessionSeconds);
     $('totalTime').innerHTML = formatTotal(state.totalSeconds);
@@ -212,14 +212,20 @@ h1{font-size:clamp(25px,6vw,34px);line-height:1.4;letter-spacing:.03em;margin:7p
     $('timerStatus').classList.toggle('paused', !running);
     $('toggleTimer').textContent = running ? '一時停止' : (state.sessionSeconds > 0 ? '勉強を再開' : '勉強を始める');
     const unlocked = getUnlockedCount();
-    const nextEpisode = unlocked + 1;
-    const nextTarget = (nextEpisode - 1) * EPISODE_INTERVAL;
-    const progressInBlock = state.totalSeconds % EPISODE_INTERVAL;
-    const remaining = EPISODE_INTERVAL - progressInBlock;
-    $('progressLabel').textContent = '次のエピソードまで';
-    $('progressTime').textContent = 'あと ' + formatClock(remaining);
-    $('progressFill').style.width = (progressInBlock / EPISODE_INTERVAL * 100) + '%';
-    $('nextUnlock').textContent = '第' + nextEpisode + '話は累計' + (nextEpisode - 1) * 2 + '時間で解放。';
+    if (unlocked >= 3) {
+      $('progressLabel').textContent = 'プロローグ完了';
+      $('progressTime').textContent = '第1章へ';
+      $('progressFill').style.width = '100%';
+      $('nextUnlock').textContent = '第4話から第1章が始まります。';
+    } else {
+      const nextEpisode = unlocked + 1;
+      const progressInBlock = state.totalSeconds % EPISODE_INTERVAL;
+      const remaining = EPISODE_INTERVAL - progressInBlock;
+      $('progressLabel').textContent = '次のエピソードまで';
+      $('progressTime').textContent = 'あと ' + formatClock(remaining);
+      $('progressFill').style.width = (progressInBlock / EPISODE_INTERVAL * 100) + '%';
+      $('nextUnlock').textContent = '第' + nextEpisode + '話は累計' + (nextEpisode - 1) * 2 + '時間で解放。';
+    }
     if (window.renderStoryList) window.renderStoryList(unlocked);
   }
   function tick() {
