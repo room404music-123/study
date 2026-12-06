@@ -259,13 +259,8 @@
       const isScene = line[0] === 'scene';
       const showStill = isScene && line[3] === 'admission-still';
       stage().classList.toggle('has-still', showStill);
-      stage().style.backgroundImage = showStill
-        ? "linear-gradient(180deg,rgba(255,255,255,.04),rgba(20,20,30,.12)),url('/study/assets/mei-admission.webp')"
-        : '';
-      stage().style.backgroundSize = showStill ? 'contain' : '';
-      stage().style.backgroundRepeat = showStill ? 'no-repeat' : '';
-      stage().style.backgroundColor = showStill ? '#e9dff0' : '';
-      stage().style.backgroundPosition = showStill ? 'center center' : '';
+      const stillImage = byId('vnStillImage');
+      if (stillImage) stillImage.hidden = !showStill;
       const portrait = byId('vnPortrait');
       if (isScene) {
         stage().dataset.bg = line[1];
