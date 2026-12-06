@@ -123,6 +123,24 @@ body.vn-reading{overflow:hidden}
 .vn-ribbon{position:absolute;top:9%;left:45%;width:10%;height:8%;background:#bd7180;clip-path:polygon(0 0,50% 35%,100% 0,82% 100%,50% 70%,18% 100%)}
 .vn-name-mark{display:none}
 
+
+/* Refine the sprite into a softer, more readable chibi-anime heroine */
+.vn-portrait{width:min(34%,300px);height:74%;left:36%;bottom:17%;filter:drop-shadow(0 12px 13px rgba(65,48,58,.14))}
+.vn-portrait .vn-face{left:29%;top:14%;width:42%;height:31%;border-radius:45% 45% 48% 48%;background:linear-gradient(110deg,#ffebdf,#f4cdbd 72%,#eabdaf)}
+.vn-portrait .vn-hair{left:15%;top:1%;width:70%;height:39%;border-radius:48% 48% 35% 35%;clip-path:polygon(8% 0,88% 0,100% 57%,91% 79%,82% 58%,74% 91%,63% 60%,53% 77%,43% 58%,32% 84%,22% 61%,13% 78%,0 84%);background:linear-gradient(115deg,#80535b,#c78389 48%,#8a5963)}
+.vn-portrait .vn-hair:after{left:17%;top:8%;width:29%;height:35%;opacity:.55}
+.vn-portrait .vn-eyes{top:48%;padding:0 16%;height:19%}
+.vn-portrait .vn-eyes b{width:12px;height:16px;border-radius:48% 48% 52% 52%;box-shadow:0 2px 0 #6b4546}
+.vn-portrait .vn-eyes b:before{content:"";display:block;width:16px;height:6px;border-top:2px solid #65444a;border-radius:50%;transform:translate(-2px,-3px) rotate(-8deg)}
+.vn-portrait .vn-blush{top:68%;height:8%;opacity:.8}
+.vn-portrait .vn-body{left:0;width:100%;height:58%;bottom:0;clip-path:polygon(28% 0,72% 0,100% 100%,0 100%);border-radius:42% 42% 5% 5%;background:linear-gradient(100deg,#fffaf6,#f4e9e8 55%,#d9cbd7)}
+.vn-portrait .vn-body:before,.vn-portrait .vn-body:after{content:"";position:absolute;top:13%;width:24%;height:42%;background:linear-gradient(110deg,#fffaf6,#e8dcdf);border-radius:45% 45% 35% 35%;z-index:2}
+.vn-portrait .vn-body:before{left:3%;transform:rotate(13deg)}
+.vn-portrait .vn-body:after{right:3%;transform:rotate(-13deg)}
+.vn-portrait .vn-collar{top:0;left:36%;width:28%;height:22%;clip-path:polygon(0 0,100% 0,50% 100%)}
+.vn-portrait .vn-ribbon{top:8%;left:45%;width:10%;height:8%}
+.vn-portrait .vn-ponytail{left:60%;top:14%;width:23%;height:44%;border-radius:40% 40% 60% 60%;transform:rotate(-8deg);clip-path:polygon(18% 0,90% 4%,100% 52%,80% 100%,35% 84%,0 35%)}
+
 /* Fix face readability: eyes sit visibly above the fringe, with softer bangs */
 .vn-portrait .vn-eyes{z-index:7;top:49%;height:18%;padding:0 11%;justify-content:space-evenly}
 .vn-portrait .vn-eyes b{width:15px;height:20px;box-shadow:0 2px 0 rgba(74,43,46,.22),0 0 0 1px rgba(255,255,255,.25)}
