@@ -122,6 +122,15 @@ body.vn-reading{overflow:hidden}
 .vn-collar{position:absolute;top:0;left:34%;width:32%;height:24%;background:#fffdfb;clip-path:polygon(0 0,100% 0,50% 100%)}
 .vn-ribbon{position:absolute;top:9%;left:45%;width:10%;height:8%;background:#bd7180;clip-path:polygon(0 0,50% 35%,100% 0,82% 100%,50% 70%,18% 100%)}
 .vn-name-mark{display:none}
+
+/* Fix face readability: eyes sit visibly above the fringe, with softer bangs */
+.vn-portrait .vn-eyes{z-index:7;top:49%;height:18%;padding:0 11%;justify-content:space-evenly}
+.vn-portrait .vn-eyes b{width:15px;height:20px;box-shadow:0 2px 0 rgba(74,43,46,.22),0 0 0 1px rgba(255,255,255,.25)}
+.vn-portrait .vn-blush{z-index:6;top:69%;height:10%}
+.vn-portrait .vn-hair{clip-path:polygon(8% 0,88% 0,100% 62%,91% 86%,80% 65%,73% 91%,62% 61%,53% 78%,43% 58%,32% 87%,22% 62%,13% 84%,0 88%)}
+.vn-portrait[data-character="芽衣"] .vn-hair{clip-path:polygon(8% 0,88% 0,100% 62%,91% 86%,80% 65%,73% 91%,62% 61%,53% 78%,43% 58%,32% 87%,22% 62%,13% 84%,0 88%)}
+.vn-portrait .vn-face{overflow:visible}
+
 .vn-portrait[data-character="芽衣"] .vn-ponytail{display:block}
 .vn-portrait[data-character="芽衣"] .vn-hair{background:linear-gradient(115deg,#80535b 0%,#c78389 48%,#8a5963 100%)}
 .vn-portrait[data-character="母"] .vn-ponytail,.vn-portrait[data-character="父"] .vn-ponytail,.vn-portrait[data-character="講師"] .vn-ponytail,.vn-portrait[data-character="担任"] .vn-ponytail{display:none}
