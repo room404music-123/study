@@ -262,8 +262,10 @@
       stage().style.backgroundImage = showStill
         ? "linear-gradient(180deg,rgba(255,255,255,.04),rgba(20,20,30,.12)),url('/study/assets/mei-admission.webp')"
         : '';
-      stage().style.backgroundSize = showStill ? 'cover' : '';
-      stage().style.backgroundPosition = showStill ? 'center 38%' : '';
+      stage().style.backgroundSize = showStill ? 'contain' : '';
+      stage().style.backgroundRepeat = showStill ? 'no-repeat' : '';
+      stage().style.backgroundColor = showStill ? '#e9dff0' : '';
+      stage().style.backgroundPosition = showStill ? 'center center' : '';
       const portrait = byId('vnPortrait');
       if (isScene) {
         stage().dataset.bg = line[1];
