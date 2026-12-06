@@ -106,6 +106,34 @@ body.vn-reading{overflow:hidden}
 .vn-portrait[data-character="母"] .vn-body{background:linear-gradient(100deg,#eee4dc,#c9aeb4 58%,#a88993)}
 .vn-portrait[data-character="講師"] .vn-body,.vn-portrait[data-character="担任"] .vn-body{background:linear-gradient(100deg,#e6e2e8,#b8b2c5 58%,#77758a)}
 .vn-portrait[data-character="上級生"] .vn-body,.vn-portrait[data-character="生徒"] .vn-body,.vn-portrait[data-character="別の生徒"] .vn-body{background:linear-gradient(100deg,#d7e2e4,#b7c6d0 58%,#7e929e)}
+
+/* Cute, deliberately stylized CSS character sprite */
+.vn-portrait{left:36%;bottom:17%;width:min(36%,330px);height:76%;filter:drop-shadow(0 13px 15px rgba(65,48,58,.18))}
+.vn-ponytail{position:absolute;z-index:1;left:57%;top:12%;width:25%;height:48%;border-radius:48% 48% 55% 55%;transform:rotate(-13deg);background:linear-gradient(100deg,#754b55,#bd7c84 58%,#85515f);clip-path:polygon(20% 0,90% 5%,100% 45%,80% 100%,35% 83%,0 35%)}
+.vn-ponytail:after{content:"";position:absolute;left:15%;top:4%;width:70%;height:24%;border-radius:50%;background:rgba(255,210,205,.22)}
+.vn-face{left:28%;top:12%;width:44%;height:35%;border-radius:46% 46% 48% 48%;background:linear-gradient(110deg,#ffe8dc,#f3cdbd 70%,#e9bcae);box-shadow:inset -7px -3px 12px rgba(178,111,105,.08);z-index:3}
+.vn-hair{z-index:4;left:16%;top:1%;width:68%;height:42%;border-radius:48% 48% 28% 28%;background:linear-gradient(115deg,#80535b 0%,#c78389 48%,#8a5963 100%);clip-path:polygon(8% 0,88% 0,100% 62%,91% 86%,80% 65%,73% 100%,58% 70%,48% 94%,34% 69%,20% 100%,13% 66%,0 88%)}
+.vn-hair:after{content:"";position:absolute;left:16%;top:8%;width:35%;height:48%;border-radius:50%;background:rgba(255,218,211,.22);transform:rotate(-24deg)}
+.vn-eyes{position:absolute;left:0;right:0;top:48%;display:flex;justify-content:space-evenly;padding:0 13%;height:15%}
+.vn-eyes b{display:block;width:13px;height:17px;border-radius:50% 50% 48% 48%;background:radial-gradient(ellipse at 50% 35%,#fff5ce 0 18%,#d69d36 20% 48%,#755044 53% 72%,#49343c 74%);box-shadow:0 1px 0 rgba(74,43,46,.25)}
+.vn-eyes b:after{content:"";display:block;width:4px;height:5px;border-radius:50%;background:white;margin:3px 0 0 3px}
+.vn-blush{position:absolute;left:9%;right:9%;top:67%;height:9%;background:radial-gradient(ellipse at 12% 50%,rgba(230,126,135,.36),transparent 80%),radial-gradient(ellipse at 88% 50%,rgba(230,126,135,.36),transparent 80%)}
+.vn-body{left:5%;width:90%;height:61%;bottom:0;border-radius:45% 45% 5% 5%;background:linear-gradient(100deg,#fffaf6 0%,#f2e8e6 55%,#d8cbd4 100%);clip-path:polygon(29% 0,71% 0,100% 100%,0 100%);z-index:2}
+.vn-collar{position:absolute;top:0;left:34%;width:32%;height:24%;background:#fffdfb;clip-path:polygon(0 0,100% 0,50% 100%)}
+.vn-ribbon{position:absolute;top:9%;left:45%;width:10%;height:8%;background:#bd7180;clip-path:polygon(0 0,50% 35%,100% 0,82% 100%,50% 70%,18% 100%)}
+.vn-name-mark{display:none}
+.vn-portrait[data-character="芽衣"] .vn-ponytail{display:block}
+.vn-portrait[data-character="芽衣"] .vn-hair{background:linear-gradient(115deg,#80535b 0%,#c78389 48%,#8a5963 100%)}
+.vn-portrait[data-character="母"] .vn-ponytail,.vn-portrait[data-character="父"] .vn-ponytail,.vn-portrait[data-character="講師"] .vn-ponytail,.vn-portrait[data-character="担任"] .vn-ponytail{display:none}
+.vn-portrait[data-character="母"] .vn-hair{background:linear-gradient(115deg,#58464e,#98717a 55%,#55434c);clip-path:polygon(5% 0,95% 0,100% 100%,78% 82%,70% 100%,28% 100%,18% 80%,0 100%)}
+.vn-portrait[data-character="父"] .vn-hair{left:24%;width:52%;height:27%;top:0;border-radius:48% 48% 20% 20%;background:linear-gradient(120deg,#4b4547,#777477)}
+.vn-portrait[data-character="上級生"] .vn-hair,.vn-portrait[data-character="生徒"] .vn-hair,.vn-portrait[data-character="別の生徒"] .vn-hair{background:linear-gradient(120deg,#514b68,#9385a7 55%,#514b68)}
+.vn-portrait[data-character="講師"] .vn-hair,.vn-portrait[data-character="担任"] .vn-hair{background:linear-gradient(120deg,#544c5a,#91859b 55%,#514957)}
+.vn-portrait[data-character="父"] .vn-body{background:linear-gradient(100deg,#64717e,#a2aab0 58%,#56616d)}
+.vn-portrait[data-character="母"] .vn-body{background:linear-gradient(100deg,#fff0e8,#d7b8c1 58%,#a88993)}
+.vn-portrait[data-character="講師"] .vn-body,.vn-portrait[data-character="担任"] .vn-body{background:linear-gradient(100deg,#e6e2e8,#b8b2c5 58%,#77758a)}
+.vn-portrait[data-character="上級生"] .vn-body,.vn-portrait[data-character="生徒"] .vn-body,.vn-portrait[data-character="別の生徒"] .vn-body{background:linear-gradient(100deg,#d7e2e4,#b7c6d0 58%,#7e929e)}
+
 .vn-portrait.hidden{opacity:0;pointer-events:none;transform:translate(-50%,8%)}
 .vn-dialogue{z-index:4}
 .vn-stage{cursor:pointer}
@@ -135,7 +163,7 @@ body.vn-reading{overflow:hidden}
 .vn-topbar{margin-bottom:7px;gap:8px}
 .vn-stage{height:calc(100dvh - 104px);min-height:340px;border-radius:5px}
 .vn-window{right:5%;width:32%;height:47%}
-.vn-portrait{width:62%;height:65%;bottom:23%}
+.vn-portrait{left:34%;width:58%;height:66%;bottom:22%}
 .vn-dialogue{left:9px;right:9px;bottom:9px;min-height:154px;padding:21px 15px 12px}
 .vn-text{font-size:14px;line-height:1.9}
 .vn-controls{gap:5px;margin-top:7px}
@@ -183,7 +211,7 @@ body.vn-reading{overflow:hidden}
   <div class="vn-topbar"><span id="vnChapter">PROLOGUE</span><span id="vnCounter">01 / 01</span><button type="button" class="vn-small" id="vnClose">一覧へ戻る</button></div>
   <div class="vn-stage" id="vnStage" data-bg="school">
     <div class="vn-light"></div><div class="vn-window"></div>
-    <div class="vn-portrait" id="vnPortrait"><div class="vn-hair"></div><div class="vn-face"></div><div class="vn-body"></div><div class="vn-name-mark">M</div></div>
+    <div class="vn-portrait" id="vnPortrait"><div class="vn-ponytail"></div><div class="vn-body"><i class="vn-collar"></i><i class="vn-ribbon"></i></div><div class="vn-face"><i class="vn-eyes"><b></b><b></b></i><i class="vn-blush"></i></div><div class="vn-hair"></div></div>
     <div class="vn-scene-caption" id="vnSceneCaption"></div>
     <div class="vn-dialogue" id="vnDialogue">
       <div class="vn-speaker" id="vnSpeaker">芽衣</div>
