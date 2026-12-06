@@ -355,18 +355,16 @@ body.vn-reading{overflow:hidden}
   .vn-portrait .vn-face{height:29%}
 }
 
-.vn-stage.has-still{background-image:linear-gradient(180deg,rgba(255,255,255,.02),rgba(20,20,30,.08)),url('/study/assets/mei-admission.webp')!important;background-color:#e9dff0;background-size:contain;background-position:center center;background-repeat:no-repeat}
-.vn-stage.has-still .vn-window,.vn-stage.has-still .vn-portrait{display:none}
-.vn-stage.has-still .vn-light{display:none}
-.vn-stage.has-still #vnStill{display:none!important}
-
 /* Admission still: render as a real image, never as a stretched stage background. */
-.vn-still-image{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center center;z-index:0;background:#e9dff0}
-.vn-stage.has-still{background:#e9dff0!important;background-image:none!important}
-.vn-stage.has-still .vn-still-image{display:block}
-.vn-stage.has-still .vn-light,.vn-stage.has-still .vn-window,.vn-stage.has-still .vn-portrait{display:none!important}
 .vn-dialogue{z-index:20}
 
+
+/* Admission still: one image layer, original aspect ratio, no background duplicate. */
+.vn-stage.has-still{background:#e9dff0!important;background-image:none!important}
+.vn-stage .vn-still-image{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;z-index:5;background:transparent}
+.vn-stage.has-still .vn-still-image{display:block}
+.vn-stage.has-still .vn-light,.vn-stage.has-still .vn-window,.vn-stage.has-still .vn-portrait{display:none!important}
+.vn-stage.has-still .vn-dialogue{display:block!important;z-index:20}
 </style>
 </head>
 <body>
