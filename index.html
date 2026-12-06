@@ -284,6 +284,77 @@ body.vn-reading{overflow:hidden}
   .vn-portrait{left:35%;width:54%;height:67%;bottom:23%}
 }
 
+
+/* Character redesign v2: balanced head/body proportions, no helmet fringe */
+.vn-portrait{
+  left:35%;bottom:15%;width:min(34%,300px);height:78%;
+  filter:drop-shadow(0 10px 13px rgba(65,48,58,.13));
+}
+.vn-portrait .vn-ponytail{
+  z-index:1;left:62%;top:16%;width:18%;height:34%;
+  border-radius:45% 45% 55% 55%;
+  background:linear-gradient(100deg,#87535f,#c9828c 58%,#87515f);
+  transform:rotate(-8deg);
+  clip-path:polygon(28% 0,82% 4%,100% 48%,78% 100%,35% 88%,0 40%);
+}
+.vn-portrait .vn-face{
+  z-index:3;left:27%;top:12%;width:46%;height:29%;
+  border-radius:47% 47% 49% 49%;
+  background:linear-gradient(110deg,#fff0e6 0%,#f8d9cb 68%,#edc3b6 100%);
+  box-shadow:inset -5px -3px 9px rgba(170,105,103,.06);
+}
+.vn-portrait .vn-hair{
+  z-index:5;left:17%;top:3%;width:66%;height:23%;
+  border-radius:52% 52% 24% 24%;
+  background:linear-gradient(115deg,#85545e 0%,#c9858e 48%,#925b68 100%);
+  clip-path:polygon(7% 18%,18% 4%,37% 0,62% 0,82% 7%,95% 24%,100% 75%,91% 88%,82% 68%,74% 100%,63% 72%,52% 91%,43% 70%,31% 100%,22% 72%,10% 88%,0 73%);
+}
+.vn-portrait .vn-hair:after{
+  content:"";position:absolute;left:18%;top:8%;width:25%;height:30%;
+  border-radius:50%;background:rgba(255,224,218,.2);transform:rotate(-20deg);
+}
+.vn-portrait .vn-eyes{
+  z-index:7;top:43%;height:23%;padding:0 16%;
+  display:flex;justify-content:space-evenly;align-items:center;
+}
+.vn-portrait .vn-eyes b{
+  width:13px;height:18px;border-radius:48% 48% 52% 52%;
+  background:radial-gradient(ellipse at 50% 30%,#fff9df 0 17%,#e5b64c 19% 45%,#96612f 49% 69%,#49343c 73%);
+  box-shadow:0 1px 0 rgba(74,43,46,.2);
+}
+.vn-portrait .vn-eyes b:before{
+  content:"";display:block;width:16px;height:6px;border-top:2px solid #76505a;
+  border-radius:50%;transform:translate(-2px,-4px) rotate(-5deg);
+}
+.vn-portrait .vn-eyes b:after{width:4px;height:6px;margin:3px 0 0 3px;background:#fff}
+.vn-portrait .vn-blush{
+  z-index:6;top:68%;height:9%;opacity:.65;
+  background:radial-gradient(ellipse at 12% 50%,rgba(232,132,143,.32),transparent 75%),radial-gradient(ellipse at 88% 50%,rgba(232,132,143,.32),transparent 75%);
+}
+.vn-portrait .vn-face:after{
+  content:"";position:absolute;left:44%;top:76%;width:12%;height:6px;
+  border-bottom:2px solid #bd8582;border-radius:50%;
+}
+.vn-portrait .vn-face:before{display:none}
+.vn-portrait .vn-body{
+  z-index:2;left:0;width:100%;height:60%;bottom:0;
+  border-radius:42% 42% 4% 4%;
+  clip-path:polygon(25% 0,75% 0,92% 18%,100% 100%,0 100%,8% 18%);
+  background:linear-gradient(100deg,#fffdfa 0%,#f5e9e8 55%,#d8cbd8 100%);
+}
+.vn-portrait .vn-body:before,.vn-portrait .vn-body:after{
+  content:"";position:absolute;top:7%;width:22%;height:52%;
+  border-radius:45% 45% 35% 35%;background:linear-gradient(100deg,#fffdfa,#eee1e4);
+}
+.vn-portrait .vn-body:before{left:2%;transform:rotate(9deg)}
+.vn-portrait .vn-body:after{right:2%;transform:rotate(-9deg)}
+.vn-portrait .vn-collar{top:0;left:36%;width:28%;height:21%;background:#fffdfa;clip-path:polygon(0 0,100% 0,50% 100%)}
+.vn-portrait .vn-ribbon{top:8%;left:44%;width:12%;height:8%;background:#c77c8a}
+@media(max-width:600px){
+  .vn-portrait{left:34%;width:54%;height:67%;bottom:23%}
+  .vn-portrait .vn-face{height:29%}
+}
+
 </style>
 </head>
 <body>
