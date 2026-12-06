@@ -7,7 +7,7 @@
       chapter: 'PROLOGUE',
       unlockSeconds: 0,
       lines: [
-        ['scene','school','入学式当日。春の光が差し込む、アイドル養成学校の正門前。'],
+        ['scene','school','入学式当日。春の光が差し込む、アイドル養成学校の正門前。','admission-still'],
         ['芽衣','わあ……！ 本当に来ちゃった。今日からここが、私の学校なんだ。'],
         ['母','「来ちゃった」って。自分で受験して、合格して、ずっと楽しみにしていたでしょう？'],
         ['芽衣','そうなんだけど！ 実際に校舎を目の前にすると、なんだか急に実感が湧いてきて。'],
@@ -257,6 +257,10 @@
       if (!activeEpisode) return;
       const line = activeEpisode.lines[lineIndex];
       const isScene = line[0] === 'scene';
+      const showStill = isScene && line[3] === 'admission-still';
+      stage().classList.toggle('has-still', showStill);
+      const still = byId('vnStill');
+      if (still) still.hidden = !showStill;
       const portrait = byId('vnPortrait');
       if (isScene) {
         stage().dataset.bg = line[1];
