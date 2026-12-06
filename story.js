@@ -1,44 +1,88 @@
 (() => {
-  const style = document.createElement('style');
-  style.textContent = `
-    .story-section{width:100%;max-width:440px;margin-top:20px;background:var(--panel);border:2px solid rgba(6,214,160,.28);border-radius:24px;padding:20px;text-align:left}
-    .story-section h2{text-align:center;margin:0 0 6px;color:var(--gold)}
-    .story-sub{text-align:center;color:#aaa;font-size:.82rem;margin-bottom:16px}
-    .story-list{display:grid;gap:9px}
-    .story-episode{width:100%;text-align:left;background:#302940;color:var(--text);padding:13px 15px;border:1px solid rgba(255,255,255,.1);border-radius:14px}
-    .story-episode:disabled{opacity:.45;cursor:not-allowed}
-    .story-episode small{display:block;color:#bbb;font-weight:400;margin-top:4px}
-    .story-reader{display:none;margin-top:15px;background:#15121e;border-radius:16px;padding:16px;max-height:65vh;overflow:auto;line-height:1.85}
-    .story-reader h3{color:var(--gold);text-align:center;margin:0 0 14px}
-    .story-line{margin:0 0 12px;white-space:pre-wrap}
-    .story-line b{color:#ff9ab8}
-    .story-scene{color:#9e9ab0;text-align:center;margin:18px 0;font-size:.88rem}
-    .story-close{width:100%;margin-top:12px;background:#39334a;color:#fff}
-  `;
-  document.head.appendChild(style);
-
+  'use strict';
   const episodes = [
     {
-      id: 1, title: '春、まだ見ぬ相棒', unlock: 1,
+      id: 1,
+      title: '春、まだ見ぬ相棒',
+      unlockSeconds: 0,
       lines: [
         ['scene','入学式の日。芽衣は両親と一緒に学校へ向かい、初めての校舎に胸を躍らせる。'],
         ['芽衣','わああ……！ 写真で見るのと全然違う！'],
         ['母','そんなに驚くこと？'],
         ['芽衣','だって、ここで三年間過ごすんだよね。本当に入学するんだ、私！'],
-        ['scene','式では、すべての生徒に妖精の卵が与えられることが説明された。孵化の時期はそれぞれ違い、妖精は生徒の大切なパートナーになるという。'],
-        ['校長','周囲の卵が先に孵化したとしても、焦る必要はありません。皆さんと妖精には、それぞれの出会いの時期があるのです。'],
+        ['父','昨日からずっと楽しみにしていたもんな。'],
+        ['芽衣','うん！ でも、ちょっと緊張してきたかも……。'],
+        ['母','大丈夫。式が終わったら、教室までは先生たちが案内してくれるそうよ。'],
+        ['芽衣','そっか。よかった……って、迷子になる前提みたいに言わないでよ！'],
+        ['scene','受付を済ませた芽衣たちは、案内に従って入学式の会場へ向かった。新入生と保護者で、会場はいっぱいになっている。'],
+        ['芽衣','わあ……。こんなにたくさんの人が入学するんだ。'],
+        ['母','同じ一年生になる人たちね。'],
+        ['芽衣','みんな、どんな子なんだろう。友達できるかな……。'],
+        ['父','まずは、今日一日を楽しんでおいで。'],
+        ['芽衣','うん！ 行ってきます！'],
+        ['scene','保護者と別れ、新入生が席に着く。やがて式が始まり、校長が壇上に立った。'],
+        ['校長','新入生の皆さん、ご入学おめでとうございます。本校は、アイドルとしての技術だけでなく、自分だけの表現を見つけ、誰かの心に届けることを大切にしています。'],
+        ['校長','そして、本校には皆さんの活動を支える、大切なパートナーがいます。それが妖精です。'],
+        ['芽衣','妖精……。'],
+        ['校長','本日、皆さん一人ひとりに、未来のパートナーとなる妖精の卵をお渡しします。卵が孵る時期は人それぞれです。入学してすぐに孵るとは限りません。'],
+        ['校長','妖精は、皆さんと共に成長し、魔法で活動を支えてくれる存在です。決して、誰かと比べるものではありません。自分の卵との出会いを、楽しみに待っていてください。'],
         ['芽衣','私の卵には、どんな子がいるんだろう……！'],
-        ['scene','式のあと、芽衣は新入生だけで教室へ移動する。クラスメイトとの自己紹介を終え、担任から卵を受け取った。'],
+        ['scene','式では新入生代表の挨拶が行われ、会場から大きな拍手が送られた。芽衣も少し背筋を伸ばして、その言葉に耳を傾ける。'],
+        ['scene','式が終わると、芽衣は保護者との待ち合わせ場所へ向かった。'],
+        ['母','お疲れさま。どうだった？'],
+        ['芽衣','すごかった！ 妖精の話も聞いたよ。今日、卵をもらえるんだって！'],
+        ['父','それは楽しみだな。'],
+        ['芽衣','うん。でも、孵るのは人それぞれなんだって。すぐに会える子もいれば、ゆっくりの子もいるみたい。'],
+        ['母','芽衣のペースで待ってあげればいいのよ。'],
+        ['芽衣','もちろん！ どんな子でも大切にするよ。'],
+        ['scene','新入生は先生の案内で、それぞれの教室へ移動することになった。芽衣は両親に手を振り、初めての教室へ向かう。'],
+        ['芽衣','行ってきます！'],
+        ['scene','教室には、すでに何人かの生徒が集まっていた。芽衣は空いている席を見つけ、少し緊張しながら腰を下ろす。'],
+        ['芽衣','（どんな子がいるのかな……。話しかけるなら、今かな？）'],
+        ['担任','皆さん、席に着いてください。これから簡単に自己紹介をしてもらいます。名前と、これから頑張りたいことを教えてくださいね。'],
+        ['scene','順番に自己紹介が進み、やがて芽衣の番が来た。'],
+        ['芽衣','桜井芽衣です！ 歌もダンスも、いろんなことに挑戦したいです。まだまだ知らないことばかりなので、たくさん勉強していきたいと思っています。よろしくお願いします！'],
+        ['担任','ありがとうございます。元気な挨拶ですね。'],
+        ['芽衣','えへへ……。ちょっと声、大きかったかな。'],
+        ['scene','次に立ち上がったのは、長い黒髪の少女だった。'],
+        ['妃那','九条妃那です。目標は、ここで一番になること。以上です。'],
+        ['芽衣','（きれいな子……。それに、目標もはっきりしてるんだ。）'],
+        ['担任','九条さん、ありがとうございます。'],
+        ['scene','妃那が席に戻る途中、芽衣と一瞬だけ目が合った。'],
+        ['芽衣','（あ、目が合った……！）'],
+        ['妃那','……何？'],
+        ['芽衣','えっ。あ、ううん！ 何でもないよ！'],
+        ['妃那','そう。'],
+        ['scene','妃那はそれ以上何も言わず、席に戻った。芽衣は少しだけ気まずくなり、前を向き直す。'],
+        ['芽衣','（びっくりした……。でも、すごくきれいな子だったな。）'],
+        ['scene','自己紹介が終わると、担任が教卓の横に並べられた箱を開けた。中には、ひとつずつ丁寧に包まれた卵が入っている。'],
+        ['担任','それでは、皆さんに妖精の卵をお渡しします。名前を呼ばれた人から、前に来て受け取ってください。'],
+        ['scene','一人ずつ名前が呼ばれ、卵が手渡されていく。やがて、芽衣の番が来た。'],
         ['担任','桜井芽衣さん。こちらがあなたの卵です。ケースも忘れずに受け取ってくださいね。'],
         ['芽衣','ありがとうございます！ 大切にします！'],
+        ['scene','芽衣の手の中には、淡い光をまとった小さな卵があった。'],
         ['芽衣','これが、私の妖精の卵……。本当に、この中にいるんだよね。'],
-        ['scene','帰宅した芽衣は、卵をどこに置くか悩みながら、まだ見ぬパートナーに思いを馳せる。'],
+        ['担任','卵の様子が変わったり、気になることがあったら、いつでも相談してください。'],
+        ['芽衣','はい！'],
+        ['scene','その後、妃那も自分の卵を受け取った。彼女は卵を確かめるように見つめてから、静かにケースへしまった。'],
+        ['scene','ホームルームが終わり、芽衣は校門で待っていた両親と合流した。'],
+        ['母','卵はどう？'],
+        ['芽衣','見て見て！ すごくきれいなの。まだ孵ってないけど、ここに私のパートナーがいるんだよね。'],
+        ['父','これから毎日、一緒に学校へ行く相棒になるのか。'],
+        ['芽衣','そう！ どんな子なのか、今から楽しみ！'],
+        ['scene','帰宅した芽衣は、卵をどこに置くか悩みながら、部屋の中を行ったり来たりする。'],
+        ['芽衣','机の上だと勉強の邪魔かな……。でも、見えるところに置いておきたいし……。'],
+        ['母','落ち着いて置ける場所なら、棚の上はどう？'],
+        ['芽衣','それだ！ よし、ここにしよう。'],
+        ['scene','卵をそっと置いた芽衣は、少し離れて眺めた。まだ何も起きていない。それでも、これから始まる毎日が待ち遠しかった。'],
         ['芽衣','まだ、わからないことだらけだけど……。きっと、楽しいことも大変なことも、いっぱいあるんだろうな。'],
         ['芽衣','その日まで、よろしくね！']
       ]
     },
     {
-      id: 2, title: 'アイドル科の授業', unlock: 2,
+      id: 2,
+      title: 'アイドル科の授業',
+      unlockSeconds: 2 * 60 * 60,
       lines: [
         ['scene','入学式の翌朝。芽衣は少し早めに家を出た。昨日受け取った妖精の卵は、部屋の棚で静かに眠っている。'],
         ['芽衣','よし、忘れ物なし！ ……あっ、時間割！ 危ない危ない。'],
@@ -98,58 +142,79 @@
     }
   ];
 
-  const section = document.createElement('section');
-  section.className = 'story-section';
-  section.innerHTML = '<h2>メインストーリー</h2><div class="story-sub">勉強してレベルアップすると、新しいエピソードが解放されます。</div><div class="story-list" id="storyList"></div><div class="story-reader" id="storyReader"><div id="storyContent"></div><button class="story-close" id="storyClose">エピソード一覧へ戻る</button></div>';
-  document.querySelector('.gacha-section').after(section);
+  const style = document.createElement('style');
+  style.textContent = '.episode-note{font-size:11px;color:#8b857e;line-height:1.8;margin:14px 2px 0}';
+  document.head.appendChild(style);
 
-  const list = section.querySelector('#storyList');
-  const reader = section.querySelector('#storyReader');
-  const content = section.querySelector('#storyContent');
-  const close = section.querySelector('#storyClose');
+  function setupStoryReader() {
+    const list = document.getElementById('episodeList');
+    const reader = document.getElementById('storyReader');
+    const content = document.getElementById('storyContent');
+    const close = document.getElementById('closeReader');
+    if (!list || !reader || !content || !close) return;
 
-  function currentLevel() {
-    try { return Math.max(1, Number(JSON.parse(localStorage.getItem('dopaStudyData') || '{}').level) || 1); }
-    catch (_) { return 1; }
-  }
-  function renderList() {
-    list.innerHTML = '';
-    episodes.forEach(ep => {
-      const unlocked = currentLevel() >= ep.unlock;
-      const button = document.createElement('button');
-      button.className = 'story-episode';
-      button.disabled = !unlocked;
-      button.innerHTML = (unlocked ? '▶ ' : '🔒 ') + '第' + ep.id + '話「' + ep.title + '」<small>' + (unlocked ? '読む' : 'Lv.' + ep.unlock + 'で解放') + '</small>';
-      button.addEventListener('click', () => openEpisode(ep));
-      list.appendChild(button);
+    window.renderStoryList = unlockedCount => {
+      list.innerHTML = '';
+      episodes.forEach(ep => {
+        const unlocked = unlockedCount >= ep.id;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'episode';
+        button.disabled = !unlocked;
+        const number = document.createElement('span');
+        number.className = 'episode-number';
+        number.textContent = 'EP.' + String(ep.id).padStart(2, '0');
+        const info = document.createElement('span');
+        info.className = 'episode-info';
+        const title = document.createElement('span');
+        title.className = 'episode-title';
+        title.textContent = '第' + ep.id + '話「' + ep.title + '」';
+        const meta = document.createElement('span');
+        meta.className = 'episode-meta';
+        meta.textContent = unlocked ? 'READ STORY' : '累計' + (ep.unlockSeconds / 3600) + '時間で解放';
+        info.append(title, meta);
+        const arrow = document.createElement('span');
+        arrow.className = 'episode-arrow';
+        arrow.textContent = unlocked ? '›' : 'LOCKED';
+        button.append(number, info, arrow);
+        button.addEventListener('click', () => openEpisode(ep));
+        list.appendChild(button);
+      });
+      const note = document.createElement('p');
+      note.className = 'episode-note';
+      note.textContent = '現在公開中：2話。続きのエピソードは順次追加予定です。';
+      list.appendChild(note);
+    };
+
+    function openEpisode(ep) {
+      content.innerHTML = '';
+      const heading = document.createElement('h3');
+      heading.textContent = '第' + ep.id + '話「' + ep.title + '」';
+      content.appendChild(heading);
+      ep.lines.forEach(line => {
+        const p = document.createElement('p');
+        if (line[0] === 'scene') {
+          p.className = 'story-scene';
+          p.textContent = '（' + line[1] + '）';
+        } else {
+          p.className = 'story-line';
+          const name = document.createElement('b');
+          name.textContent = line[0] + '「';
+          p.append(name, document.createTextNode(line[1] + '」'));
+        }
+        content.appendChild(p);
+      });
+      list.style.display = 'none';
+      reader.style.display = 'block';
+      reader.scrollTop = 0;
+      reader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    close.addEventListener('click', () => {
+      reader.style.display = 'none';
+      list.style.display = 'grid';
+      list.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }
-  function openEpisode(ep) {
-    content.innerHTML = '<h3>第' + ep.id + '話「' + ep.title + '」</h3>';
-    ep.lines.forEach(line => {
-      const p = document.createElement('p');
-      if (line[0] === 'scene') {
-        p.className = 'story-scene';
-        p.textContent = '（' + line[1] + '）';
-      } else {
-        p.className = 'story-line';
-        const name = document.createElement('b');
-        name.textContent = line[0] + '「';
-        p.appendChild(name);
-        p.appendChild(document.createTextNode(line[1] + '」'));
-      }
-      content.appendChild(p);
-    });
-    list.style.display = 'none';
-    reader.style.display = 'block';
-    reader.scrollTop = 0;
-  }
-  close.addEventListener('click', () => {
-    reader.style.display = 'none';
-    list.style.display = 'grid';
-    renderList();
-  });
-  window.addEventListener('storage', renderList);
-  const originalSaveState = window.saveState;
-  renderList();
+
+  window.setupStoryReader = setupStoryReader;
 })();
