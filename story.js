@@ -247,6 +247,7 @@
       byId('vnChapter').textContent = ep.chapter;
       list.style.display = 'none';
       reader.style.display = 'block';
+      document.body.classList.add('vn-reading');
       byId('vnLogPanel').hidden = true;
       renderLine();
       reader.scrollIntoView({behavior:'smooth',block:'start'});
@@ -259,9 +260,10 @@
       const portrait = byId('vnPortrait');
       if (isScene) {
         stage().dataset.bg = line[1];
-        byId('vnSceneCaption').textContent = line[2];
+        byId('vnSceneCaption').textContent = '';
         byId('vnSpeaker').textContent = '';
-        byId('vnText').textContent = '';
+        byId('vnText').textContent = line[2];
+        logEntries.push({speaker:'',text:line[2]});
         portrait.classList.add('hidden');
       } else {
         const speaker = line[0];
@@ -340,6 +342,7 @@
       stopAuto();
       activeEpisode = null;
       reader.style.display = 'none';
+      document.body.classList.remove('vn-reading');
       list.style.display = 'grid';
       byId('vnNext').textContent = 'NEXT ›';
       list.scrollIntoView({behavior:'smooth',block:'start'});
