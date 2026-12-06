@@ -193,6 +193,7 @@
   ];
 
   let activeEpisode = null;
+  let activeEpisodeStill = false;
   let lineIndex = 0;
   let autoTimer = null;
   let logEntries = [];
@@ -242,6 +243,7 @@
     function openEpisode(ep) {
       stopAuto();
       activeEpisode = ep;
+      activeEpisodeStill = false;
       lineIndex = 0;
       logEntries = [];
       byId('vnChapter').textContent = ep.chapter;
@@ -257,7 +259,12 @@
       if (!activeEpisode) return;
       const line = activeEpisode.lines[lineIndex];
       const isScene = line[0] === 'scene';
-      const showStill = isScene && line[3] === 'admission-still';
+      // Keep a still visible through the dialogue that follows it.
+      // It is replaced only when the next scene line is reached.
+      if (isScene) {
+        activeEpisodeStill = line[3] === 'admission-still';
+      }
+      const showStill = activeEpisodeStill;
       stage().classList.toggle('has-still', showStill);
       const stillImage = byId('vnStillImage');
       if (stillImage) stillImage.hidden = !showStill;
