@@ -359,6 +359,14 @@ body.vn-reading{overflow:hidden}
 .vn-stage.has-still .vn-window,.vn-stage.has-still .vn-portrait{display:none}
 .vn-stage.has-still .vn-light{display:none}
 .vn-stage.has-still #vnStill{display:none!important}
+
+/* Admission still: render as a real image, never as a stretched stage background. */
+.vn-still-image{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center center;z-index:0;background:#e9dff0}
+.vn-stage.has-still{background:#e9dff0!important;background-image:none!important}
+.vn-stage.has-still .vn-still-image{display:block}
+.vn-stage.has-still .vn-light,.vn-stage.has-still .vn-window,.vn-stage.has-still .vn-portrait{display:none!important}
+.vn-dialogue{z-index:20}
+
 </style>
 </head>
 <body>
@@ -393,6 +401,7 @@ body.vn-reading{overflow:hidden}
 <div class="reader" id="storyReader" aria-label="ストーリー再生画面">
   <div class="vn-topbar"><span id="vnChapter">PROLOGUE</span><span id="vnCounter">01 / 01</span><button type="button" class="vn-small" id="vnClose">一覧へ戻る</button></div>
   <div class="vn-stage" id="vnStage" data-bg="school">
+    <img class="vn-still-image" id="vnStillImage" src="/study/assets/mei-admission.webp" alt="入学式の日の芽衣" hidden>
     <div class="vn-light"></div><div class="vn-window"></div>
     <div class="vn-portrait" id="vnPortrait"><div class="vn-ponytail"></div><div class="vn-body"><i class="vn-collar"></i><i class="vn-ribbon"></i></div><div class="vn-face"><i class="vn-eyes"><b></b><b></b></i><i class="vn-blush"></i></div><div class="vn-hair"></div></div>
     <div class="vn-scene-caption" id="vnSceneCaption"></div>
