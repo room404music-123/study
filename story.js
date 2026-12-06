@@ -271,8 +271,10 @@
         byId('vnSceneCaption').textContent = '';
         byId('vnSpeaker').textContent = speaker;
         byId('vnText').textContent = text;
-        if (speaker === '芽衣') portrait.classList.remove('hidden');
-        else portrait.classList.add('hidden');
+        portrait.dataset.character = speaker;
+        portrait.classList.remove('hidden');
+        const mark = portrait.querySelector('.vn-name-mark');
+        if (mark) mark.textContent = ({'芽衣':'M','母':'MOTHER','父':'FATHER','上級生':'SENIOR','生徒':'STUDENT','別の生徒':'STUDENT','講師':'TEACHER','担任':'TEACHER'})[speaker] || speaker.slice(0,1);
         logEntries.push({speaker,text});
       }
       byId('vnCounter').textContent = String(lineIndex + 1).padStart(2,'0') + ' / ' + String(activeEpisode.lines.length).padStart(2,'0');
