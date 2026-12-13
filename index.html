@@ -414,6 +414,7 @@ body.vn-reading{overflow:hidden}
 </div>
 <p class="notice">タイマーが動いている間だけ勉強時間に加算されます。途中でページを閉じても、計測は継続します。</p>
 </section>
+<section id="studyToolsMount" aria-label="勉強モードと記録"></section>
 <section class="panel sync-panel" aria-label="端末間同期">
   <div class="sync-head"><div><div class="panel-label">DEVICE SYNC</div><div class="sync-title">iPhone・iPad 同期</div></div><span class="sync-status" id="syncStatus">未設定</span></div>
   <p class="sync-help">最初に保存先URLを設定。iPhoneでコードを発行し、iPadで同じコードを入力すると同期できます。</p>
@@ -602,11 +603,36 @@ body.vn-reading{overflow:hidden}
   });
   $('finishSession').addEventListener('click', () => {
     if (state.runningSince !== null) tick();
+    const finishedSeconds = state.sessionSeconds;
     state.runningSince = null;
+    if (finishedSeconds > 0) window.dispatchEvent(new CustomEvent('studyroom:session-finished', { detail: { seconds: finishedSeconds, finishedAt: Date.now() } }));
     state.sessionSeconds = 0;
     save();
     render();
   });
+  window.studyRoomTimer = {
+    start() {
+      if (state.runningSince === null) {
+        state.runningSince = Date.now();
+        save(); render();
+      }
+    },
+    pause() {
+      if (state.runningSince !== null) {
+        tick();
+        state.runningSince = null;
+        save(); render();
+      }
+    },
+    finish() { $('finishSession').click(); },
+    getState() {
+      return {
+        running: state.runningSince !== null,
+        sessionSeconds: state.sessionSeconds,
+        totalSeconds: state.totalSeconds
+      };
+    }
+  };
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && state.runningSince !== null) tick();
   });
@@ -685,5 +711,6 @@ body.vn-reading{overflow:hidden}
 })();
 </script>
 
+<script src="study-tools.js"></script>
 </body>
 </html>
