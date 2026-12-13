@@ -387,6 +387,9 @@ body.vn-reading{overflow:hidden}
  .vn-portrait[data-character="芽衣"]{width:min(78%,300px);height:min(58%,320px);left:36%;bottom:19%}
 }
 
+
+.sync-panel{padding:19px 20px}.sync-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.sync-title{font-size:16px;font-weight:700;margin-top:4px}.sync-status{font-size:10px;color:var(--muted);background:#f1ede8;border-radius:20px;padding:5px 9px;white-space:nowrap}.sync-status.ok{color:#54735e;background:#e8f0e9}.sync-status.error{color:#a44f49;background:#f8e9e6}.sync-help{font-size:11px;color:var(--muted);line-height:1.7;margin:9px 0 12px}.sync-label{display:block;font-size:11px;font-weight:700;margin:12px 0 6px}.sync-input{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;padding:11px 12px;font:12px 'DM Mono',monospace;color:var(--ink);min-width:0}.sync-code-input{text-transform:uppercase;letter-spacing:.12em}.sync-row{display:flex;gap:8px;margin-top:8px}.sync-button{flex:1;border:0;border-radius:10px;padding:11px 9px;background:var(--ink);color:white;font-size:11px;font-weight:700}.sync-secondary{background:#eee9e2;color:var(--ink)}.sync-button:disabled{opacity:.5}.sync-divider{height:1px;background:var(--line);margin:15px 0}@media(max-width:420px){.sync-row{flex-direction:column}.sync-button{width:100%}}
+
 </style>
 </head>
 <body>
@@ -410,6 +413,18 @@ body.vn-reading{overflow:hidden}
 <div class="stat-card"><div class="stat-label">UNLOCKED EPISODES</div><div class="stat-value" id="unlockedCount">1<small>話</small></div></div>
 </div>
 <p class="notice">タイマーが動いている間だけ勉強時間に加算されます。途中でページを閉じても、計測は継続します。</p>
+</section>
+<section class="panel sync-panel" aria-label="端末間同期">
+  <div class="sync-head"><div><div class="panel-label">DEVICE SYNC</div><div class="sync-title">iPhone・iPad 同期</div></div><span class="sync-status" id="syncStatus">未設定</span></div>
+  <p class="sync-help">最初に保存先URLを設定。iPhoneでコードを発行し、iPadで同じコードを入力すると同期できます。</p>
+  <label class="sync-label" for="syncEndpoint">同期サーバーURL</label>
+  <input class="sync-input" id="syncEndpoint" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="url">
+  <div class="sync-row"><button class="sync-button sync-secondary" id="saveSyncEndpoint" type="button">URLを保存</button></div>
+  <div class="sync-divider"></div>
+  <label class="sync-label" for="syncCode">同期コード</label>
+  <input class="sync-input sync-code-input" id="syncCode" type="text" maxlength="10" placeholder="iPhoneで発行したコード" autocomplete="off" autocapitalize="characters">
+  <div class="sync-row"><button class="sync-button" id="createSyncCode" type="button">新しい同期コードを発行</button><button class="sync-button sync-secondary" id="connectSyncCode" type="button">このコードで接続</button></div>
+  <p class="sync-help" id="syncHelp">同期コードは他人に見せないでね。同期にはインターネット接続が必要です。</p>
 </section>
 <section class="panel story-panel" aria-label="メインストーリー">
 <div class="story-heading"><h2>メインストーリー</h2><span>MAIN STORY</span></div>
@@ -475,7 +490,67 @@ body.vn-reading{overflow:hidden}
     const minutes = Math.floor(seconds % HOUR / 60);
     return hours + '<small>時間</small> ' + minutes + '<small>分</small>';
   };
-  function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  const SYNC_ENDPOINT_KEY = 'studyRoomSyncEndpoint_v1';
+  const SYNC_CODE_KEY = 'studyRoomSyncCode_v1';
+  let syncBusy = false;
+  let syncTimer = null;
+  let syncLastPush = 0;
+  function setSyncStatus(message, type) {
+    const el = $('syncStatus');
+    if (!el) return;
+    el.textContent = message;
+    el.className = 'sync-status' + (type ? ' ' + type : '');
+  }
+  function getSyncConfig() {
+    return { endpoint: localStorage.getItem(SYNC_ENDPOINT_KEY) || '', code: localStorage.getItem(SYNC_CODE_KEY) || '' };
+  }
+  function jsonpSync(action, code, totalSeconds) {
+    return new Promise((resolve, reject) => {
+      const endpoint = localStorage.getItem(SYNC_ENDPOINT_KEY) || '';
+      if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:\?.*)?$/.test(endpoint)) {
+        reject(new Error('Google Apps ScriptのウェブアプリURLを設定してください。')); return;
+      }
+      const callback = 'studySyncCallback_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+      const script = document.createElement('script');
+      const timer = setTimeout(() => finish(new Error('同期サーバーから応答がありません。')), 12000);
+      function finish(error, value) {
+        clearTimeout(timer); delete window[callback]; script.remove();
+        error ? reject(error) : resolve(value);
+      }
+      window[callback] = value => finish(null, value);
+      const params = new URLSearchParams({ action, code, callback });
+      if (action === 'save') params.set('totalSeconds', String(totalSeconds));
+      script.onerror = () => finish(new Error('同期サーバーに接続できません。URLを確認してください。'));
+      script.src = endpoint + (endpoint.includes('?') ? '&' : '?') + params.toString();
+      document.head.appendChild(script);
+    });
+  }
+  async function syncNow(push) {
+    const config = getSyncConfig();
+    if (!config.endpoint || !config.code || syncBusy) return;
+    syncBusy = true;
+    try {
+      const result = await jsonpSync(push ? 'save' : 'load', config.code, state.totalSeconds);
+      if (!result || !result.ok) throw new Error(result && result.error ? result.error : '同期に失敗しました。');
+      const remote = Math.max(0, Number(result.totalSeconds) || 0);
+      if (remote > state.totalSeconds) {
+        state.totalSeconds = remote; save(false); render();
+      }
+      if (push && state.totalSeconds > remote) {
+        const saved = await jsonpSync('save', config.code, state.totalSeconds);
+        if (!saved || !saved.ok) throw new Error('データの保存に失敗しました。');
+      }
+      syncLastPush = Date.now();
+      setSyncStatus('同期済み', 'ok');
+      $('syncHelp').textContent = 'この端末は同期中です。勉強時間は自動で共有されます。';
+    } catch (error) {
+      setSyncStatus('同期エラー', 'error'); $('syncHelp').textContent = error.message;
+    } finally { syncBusy = false; }
+  }
+  function save(allowSync = true) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (allowSync && Date.now() - syncLastPush > 15000) syncNow(true);
+  }
   function getUnlockedCount() { return Math.min(3, Math.floor(state.totalSeconds / EPISODE_INTERVAL) + 1); }
   function render() {
     $('sessionTimer').textContent = formatClock(state.sessionSeconds);
@@ -536,6 +611,51 @@ body.vn-reading{overflow:hidden}
     if (document.visibilityState === 'visible' && state.runningSince !== null) tick();
   });
   window.addEventListener('beforeunload', save);
+  $('saveSyncEndpoint').addEventListener('click', () => {
+    const endpoint = $('syncEndpoint').value.trim().replace(/\/$/, '');
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:\?.*)?$/.test(endpoint)) {
+      setSyncStatus('URLを確認', 'error'); $('syncHelp').textContent = 'Google Apps ScriptのウェブアプリURL（/execで終わるもの）を入力してください。'; return;
+    }
+    localStorage.setItem(SYNC_ENDPOINT_KEY, endpoint);
+    setSyncStatus('URL保存済み', 'ok');
+    $('syncHelp').textContent = '保存先を登録しました。iPhoneでコードを発行するか、既存コードで接続してください。';
+  });
+  $('createSyncCode').addEventListener('click', async () => {
+    const config = getSyncConfig();
+    if (!config.endpoint) { setSyncStatus('URL未設定', 'error'); $('syncHelp').textContent = '先に同期サーバーURLを保存してください。'; return; }
+    const bytes = new Uint8Array(10); crypto.getRandomValues(bytes);
+    const code = Array.from(bytes, b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
+    localStorage.setItem(SYNC_CODE_KEY, code); $('syncCode').value = code; setSyncStatus('接続中…');
+    try {
+      const result = await jsonpSync('save', code, state.totalSeconds);
+      if (!result || !result.ok) throw new Error(result && result.error || 'コードを作成できませんでした。');
+      setSyncStatus('コード発行済み', 'ok');
+      $('syncHelp').textContent = 'このコードをiPadに入力して「このコードで接続」を押してね。';
+      if (syncTimer) clearInterval(syncTimer);
+      syncTimer = setInterval(() => syncNow(true), 20000);
+    } catch (error) { setSyncStatus('接続エラー', 'error'); $('syncHelp').textContent = error.message; }
+  });
+  $('connectSyncCode').addEventListener('click', async () => {
+    const code = $('syncCode').value.trim().toUpperCase();
+    if (!/^[A-HJ-NP-Z2-9]{10}$/.test(code)) { setSyncStatus('コードを確認', 'error'); $('syncHelp').textContent = '10文字の同期コードを入力してください。'; return; }
+    localStorage.setItem(SYNC_CODE_KEY, code); setSyncStatus('接続中…');
+    try {
+      const result = await jsonpSync('load', code, 0);
+      if (!result || !result.ok) throw new Error(result && result.error || 'コードが見つかりません。');
+      state.totalSeconds = Math.max(state.totalSeconds, Number(result.totalSeconds) || 0);
+      save(false); render(); await syncNow(true);
+      if (syncTimer) clearInterval(syncTimer);
+      syncTimer = setInterval(() => syncNow(true), 20000);
+      $('syncHelp').textContent = '接続しました。この端末も自動同期されます。';
+    } catch (error) { setSyncStatus('接続エラー', 'error'); $('syncHelp').textContent = error.message; }
+  });
+  const initialSync = getSyncConfig();
+  $('syncEndpoint').value = initialSync.endpoint; $('syncCode').value = initialSync.code;
+  if (initialSync.endpoint && initialSync.code) {
+    setSyncStatus('同期確認中…'); syncNow(true);
+    syncTimer = setInterval(() => syncNow(true), 20000);
+  }
+
   if (window.setupStoryReader) window.setupStoryReader();
   save();
   render();
