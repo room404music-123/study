@@ -26,7 +26,7 @@ mount.innerHTML =
 '<div class="record-field"><label for="manualMinutes">勉強時間（分）</label><input id="manualMinutes" type="number" min="1" max="1440" placeholder="例：90" required></div><div class="record-field"><label for="manualSubject">教科</label><input id="manualSubject" maxlength="20" placeholder="例：英語"></div>'+
 '<div class="record-field full"><label for="manualMemo">メモ（任意）</label><input id="manualMemo" maxlength="60" placeholder="例：数学の二次関数"></div><button class="record-submit" type="submit">記録を追加する</button></form></section></div>';
 
-mount.insertAdjacentHTML('beforeend',"<section class=\"tools-panel garden-panel\"><div class=\"tools-kicker\">LITTLE GARDEN</div><div class=\"garden-hero\"><div><div class=\"tools-title\">小さな植物園</div><p class=\"tools-sub\">自習タイマーの累計勉強時間に応じて、植物とカードが増えていきます。</p></div><span class=\"garden-count\" id=\"gardenBloomCount\">0 / 7</span></div><div id=\"gardenCurrent\"></div><div class=\"garden-seeds\" id=\"gardenSeeds\"></div><div class=\"chart-title\" style=\"margin-top:18px\">咲いた花のカード</div><div class=\"garden-collection\" id=\"gardenCollection\"></div><p class=\"record-note\">植物は自習タイマーの累計時間で解放されます。タイマーを終了しても、次の勉強に進んでも累計はリセットされません。</p></section>");
+mount.insertAdjacentHTML('beforeend',"<section class=\"tools-panel garden-panel\"><div class=\"tools-kicker\">LITTLE GARDEN</div><div class=\"garden-hero\"><div><div class=\"tools-title\">小さな植物園</div><p class=\"tools-sub\">自習・塾・その他の勉強記録を使って、好きな植物を育てよう。</p></div><span class=\"garden-count\" id=\"gardenBloomCount\">0 回開花</span></div><div id=\"gardenCurrent\"></div><div class=\"garden-seeds\" id=\"gardenSeeds\"></div><div class=\"chart-title\" style=\"margin-top:18px\">集めた花のカード</div><div class=\"garden-collection\" id=\"gardenCollection\"></div><p class=\"record-note\">植物は咲くたびに成長度が0に戻り、次の植物へ自動で切り替わります。育てる植物はいつでも選べます。</p></section>");
 
 /* Four separate app screens */
 const tabNav=document.createElement('nav');tabNav.className='study-tabs';tabNav.setAttribute('aria-label','メインメニュー');
@@ -121,8 +121,8 @@ $('pomoStop').addEventListener('click',()=>{const wasFocus=phase==='focus'&&runn
 ['pomoFocus','pomoBreak','pomoLong','pomoRounds','pomoCycleName'].forEach(id=>$(id).addEventListener('change',()=>{if(!running){persist();if(phase==='focus'){remaining=settings.focus*60;show();}}}));
 remaining=settings.focus*60;show();renderRecords();
 
-// Garden: only newly accumulated self-study timer seconds grow the selected plant.
-const GARDEN_KEY='studyRoomGarden_v1';
+// Garden: all saved study records (self-study, cram school, and other) feed plant growth.
+const GARDEN_KEY='studyRoomGarden_v2';
 const PLANTS=[
 {id:'clover',name:'シロツメクサ',emoji:'☘️',time:30,level:'とても簡単',card:'小さな幸運'},
 {id:'dandelion',name:'タンポポ',emoji:'🌼',time:90,level:'とても簡単',card:'まっすぐな心'},
@@ -132,30 +132,49 @@ const PLANTS=[
 {id:'hydrangea',name:'紫陽花',emoji:'🪻',time:1500,level:'難しい',card:'移ろう想い'},
 {id:'orchid',name:'胡蝶蘭',emoji:'🌺',time:2400,level:'とても難しい',card:'気品と祝福'}
 ];
-// Plant growth is based on the lifetime total, never on the current session.
-const plantById=id=>PLANTS.find(p=>p.id===id);
+const defaultGarden={selected:'clover',lastRecordTotal:0,progress:{},blooms:{}};
+let gardenState={...defaultGarden,progress:{},blooms:{}};
+try{const saved=JSON.parse(localStorage.getItem(GARDEN_KEY)||'null');if(saved&&typeof saved==='object'){gardenState={...defaultGarden,...saved,progress:{...(saved.progress||{})},blooms:{...(saved.blooms||{})}};}}catch(_){}
+if(!PLANTS.some(p=>p.id===gardenState.selected))gardenState.selected=PLANTS[0].id;
+const saveGarden=()=>localStorage.setItem(GARDEN_KEY,JSON.stringify(gardenState));
+const plantById=id=>PLANTS.find(p=>p.id===id)||PLANTS[0];
+const allRecordedSeconds=()=>records.reduce((sum,r)=>sum+Math.max(0,Number(r.seconds)||0),0);
+function applyNewStudyTime(){
+ const nowTotal=allRecordedSeconds();
+ const delta=Math.max(0,nowTotal-(Number(gardenState.lastRecordTotal)||0));
+ gardenState.lastRecordTotal=nowTotal;
+ let remaining=delta,guard=0;
+ while(remaining>0&&guard++<10000){
+  const plant=plantById(gardenState.selected),need=plant.time*60;
+  const current=Math.max(0,Number(gardenState.progress[plant.id])||0);
+  const add=Math.min(remaining,Math.max(0,need-current));
+  gardenState.progress[plant.id]=current+add;remaining-=add;
+  if(gardenState.progress[plant.id]>=need){
+   gardenState.progress[plant.id]=0;
+   gardenState.blooms[plant.id]=(Number(gardenState.blooms[plant.id])||0)+1;
+   const index=PLANTS.findIndex(p=>p.id===plant.id);
+   gardenState.selected=PLANTS[(index+1)%PLANTS.length].id;
+  }
+ }
+ saveGarden();
+}
 function renderGarden(){
  const current=$('gardenCurrent');if(!current)return;
- const total=Math.max(0,Number(window.studyRoomTimer?.getState().totalSeconds)||0);
- const unlocked=PLANTS.filter(p=>total>=p.time*60);
- const next=PLANTS.find(p=>total<p.time*60);
- $('gardenBloomCount').textContent=unlocked.length+' / '+PLANTS.length;
- const nextHtml=next
-  ? '<div class="garden-flower">🌱</div><div style="text-align:center;font-size:13px;font-weight:700">次に育つ植物：'+escapeHtml(next.name)+'</div><div class="garden-progress"><i style="width:'+Math.min(100,total/(next.time*60)*100)+'%"></i></div><div class="garden-meta"><span>総勉強時間 '+fmt(total)+'</span><span>解放まで '+fmt(next.time*60-total)+'</span></div>'
-  : '<div class="garden-flower">🌸</div><div style="text-align:center;font-size:13px;font-weight:700">植物園の植物をすべて育てたよ！</div><div class="garden-meta"><span>総勉強時間 '+fmt(total)+'</span><span>全7種類解放</span></div>';
- current.innerHTML='<div class="pomo-box">'+nextHtml+'<p class="record-note" style="text-align:center;margin-top:12px">勉強時間は毎回のタイマー終了後も累計されます。植物ごとに時間を貯め直す必要はありません。</p></div>';
+ const selected=plantById(gardenState.selected),progress=Math.max(0,Number(gardenState.progress[selected.id])||0),need=selected.time*60;
+ const blooms=PLANTS.reduce((n,p)=>n+(Number(gardenState.blooms[p.id])||0),0);
+ const collected=PLANTS.filter(p=>(Number(gardenState.blooms[p.id])||0)>0);
+ $('gardenBloomCount').textContent=blooms+' 回開花';
+ current.innerHTML='<div class="pomo-box"><div class="garden-flower">'+selected.emoji+'</div><div style="text-align:center;font-size:13px;font-weight:700">育てている植物：'+escapeHtml(selected.name)+'</div><div class="garden-progress"><i style="width:'+Math.min(100,progress/need*100)+'%"></i></div><div class="garden-meta"><span>'+fmt(progress)+' / '+fmt(need)+'</span><span>あと '+fmt(need-progress)+'</span></div><p class="record-note" style="text-align:center;margin-top:12px">勉強記録の合計 '+fmt(allRecordedSeconds())+' を反映中（自習・塾・その他）</p></div>';
  $('gardenSeeds').innerHTML=PLANTS.map(p=>{
-  const done=total>=p.time*60;
-  return '<div class="garden-seed '+(done?'active':'')+'" aria-label="'+p.name+(done?' 解放済み':' 未解放')+'"><span>'+(done?p.emoji:'◇')+'</span><strong>'+p.name+'</strong><small>'+(done?'解放済み':'総勉強 '+fmt(p.time*60)+' で解放')+'</small></div>';
+  const active=p.id===selected.id,sec=Math.max(0,Number(gardenState.progress[p.id])||0),count=Number(gardenState.blooms[p.id])||0;
+  return '<button type="button" class="garden-seed '+(active?'active':'')+'" data-plant="'+p.id+'"><span>'+p.emoji+'</span><strong>'+p.name+'</strong><small>'+(active?'育成中 · ':'')+fmt(sec)+' / '+fmt(p.time*60)+' · '+count+'回開花</small></button>';
  }).join('');
+ $('gardenSeeds').querySelectorAll('[data-plant]').forEach(button=>button.addEventListener('click',()=>{gardenState.selected=button.dataset.plant;saveGarden();renderGarden();}));
  const starter='<article class="arcana-card"><div class="arcana-frame"><div class="arcana-number">0　—　THE FOOL</div><div class="arcana-art"><svg viewBox="0 0 180 210" role="img" aria-label="土から芽吹く小さな種"><defs><linearGradient id="seedGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4a56e"/><stop offset="1" stop-color="#8e7894"/></linearGradient></defs><path d="M90 166 C90 135 89 108 91 78" fill="none" stroke="#718c78" stroke-width="5" stroke-linecap="round"/><path d="M91 112 C59 112 46 91 50 73 C72 71 91 86 91 112Z" fill="#91ad91" stroke="#718c78" stroke-width="2"/><path d="M91 95 C91 65 113 48 137 53 C139 78 120 96 91 95Z" fill="#b1c6a4" stroke="#718c78" stroke-width="2"/><path d="M48 168 Q90 151 132 168" fill="none" stroke="#b18f70" stroke-width="3" stroke-linecap="round"/><path d="M59 174 Q90 163 121 174" fill="none" stroke="#c4a56e" stroke-width="1.5"/><ellipse cx="90" cy="153" rx="10" ry="14" fill="url(#seedGold)" transform="rotate(28 90 153)"/><path d="M90 164 Q82 178 73 184 M91 164 Q101 177 110 183" fill="none" stroke="#718c78" stroke-width="2" stroke-linecap="round"/><path d="M30 52 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4Z M146 117 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3Z" fill="#c4a56e"/><circle cx="90" cy="35" r="3" fill="#c4a56e"/><circle cx="42" cy="125" r="2" fill="#c4a56e"/><circle cx="140" cy="35" r="2" fill="#c4a56e"/></svg></div><div><div class="arcana-title">はじまりの種</div><div class="arcana-subtitle">THE SEED</div><div class="arcana-caption">まだ何者でもない。だから、何にでもなれる。</div></div></div></article>';
- $('gardenCollection').innerHTML=starter+unlocked.map(p=>'<div class="garden-card"><span>'+p.emoji+'</span><strong>'+p.name+'</strong><small>'+p.card+'</small></div>').join('');
+ $('gardenCollection').innerHTML=starter+collected.map(p=>'<div class="garden-card"><span>'+p.emoji+'</span><strong>'+p.name+'</strong><small>'+p.card+' · '+(Number(gardenState.blooms[p.id])||0)+'回</small></div>').join('');
 }
-let gardenShownTotal=-1;
-setInterval(()=>{
- if(!window.studyRoomTimer)return;
- const total=window.studyRoomTimer.getState().totalSeconds;
- if(total!==gardenShownTotal){gardenShownTotal=total;renderGarden();}
-},1000);
+applyNewStudyTime();
+let gardenShownTotal=allRecordedSeconds();
+setInterval(()=>{const total=allRecordedSeconds();if(total!==gardenShownTotal){gardenShownTotal=total;applyNewStudyTime();renderGarden();}},1000);
 renderGarden();
 })();
