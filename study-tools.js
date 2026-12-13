@@ -39,6 +39,7 @@ const timerPanel=document.querySelector('.timer-panel');if(timerPanel)pageMap.ti
 const toolPanels=Array.from(mount.querySelectorAll('.tools-wrap > .tools-panel'));
 const settingsPanel=toolPanels[0],recordsPanel=toolPanels[1],gardenPanel=mount.querySelector('.garden-panel');
 if(settingsPanel)pageMap.settings.appendChild(settingsPanel);if(recordsPanel)pageMap.records.appendChild(recordsPanel);if(gardenPanel)pageMap.garden.appendChild(gardenPanel);
+const emptyToolsWrap=mount.querySelector('.tools-wrap');if(emptyToolsWrap&&!emptyToolsWrap.children.length)emptyToolsWrap.remove();
 const syncPanel=document.querySelector('.sync-panel');if(syncPanel)pageMap.settings.appendChild(syncPanel);
 const subjectRow=settingsPanel&&settingsPanel.querySelector('.subject-row');if(subjectRow&&timerPanel){const actions=timerPanel.querySelector('.actions');if(actions)actions.insertAdjacentElement('afterend',subjectRow);}
 function showScreen(id){Object.entries(pageMap).forEach(([key,el])=>{el.hidden=key!==id;});tabNav.querySelectorAll('[data-screen]').forEach(b=>b.classList.toggle('active',b.dataset.screen===id));}
@@ -107,7 +108,7 @@ function persist(){
 }
 function loadCycle(id){const c=cycles.find(x=>x.id===id);if(!c)return;activeCycleId=id;settings=c;writeCycleFields(c);refreshCycleSelect();if(!running&&phase==='focus'){remaining=settings.focus*60;show();}}
 writeCycleFields(settings);refreshCycleSelect();
-$('pomoCycleSelect').addEventListener('change',()=>{persist();loadCycle($('pomoCycleSelect').value);});
+$('pomoCycleSelect').addEventListener('change',()=>{const nextId=$('pomoCycleSelect').value;persist();loadCycle(nextId);});
 $('pomoAddCycle').addEventListener('click',()=>{persist();const clone={...readCycleFields(activeCycleId),id:'cycle-'+Date.now(),name:$('pomoCycleName').value.trim()||'新しいサイクル'};cycles.push(clone);activeCycleId=clone.id;settings=clone;localStorage.setItem(POMO_KEY,JSON.stringify({cycles,activeId:activeCycleId}));writeCycleFields(clone);refreshCycleSelect();if(!running&&phase==='focus'){remaining=settings.focus*60;show();}});
 const duration=()=>phase==='focus'?settings.focus*60:phase==='long'?settings.long*60:settings.short*60;
 const show=()=>{$('pomoClock').textContent=String(Math.floor(Math.max(0,Math.ceil(remaining))/60)).padStart(2,'0')+':'+String(Math.max(0,Math.ceil(remaining))%60).padStart(2,'0');$('pomoPhase').textContent=phase==='focus'?'FOCUS / 集中':phase==='long'?'LONG BREAK / 長い休憩':'BREAK / 休憩';$('pomoRound').textContent=rounds+' / '+settings.rounds+' セット';$('pomoStart').textContent=running?'実行中':'開始・再開';};
