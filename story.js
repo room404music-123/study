@@ -283,6 +283,7 @@
         byId('vnSpeaker').textContent = speaker;
         byId('vnText').textContent = text;
         portrait.dataset.character = speaker;
+        portrait.classList.toggle('mei-speaking', speaker === '芽衣');
         portrait.classList.remove('hidden');
         const mark = portrait.querySelector('.vn-name-mark');
         if (mark) mark.textContent = ({'芽衣':'M','母':'MOTHER','父':'FATHER','上級生':'SENIOR','生徒':'STUDENT','別の生徒':'STUDENT','講師':'TEACHER','担任':'TEACHER'})[speaker] || speaker.slice(0,1);
