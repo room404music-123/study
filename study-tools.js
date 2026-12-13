@@ -38,7 +38,7 @@ mount.parentNode.insertBefore(tabNav,mount);mount.appendChild(pages);
 const timerPanel=document.querySelector('.timer-panel');if(timerPanel)pageMap.timer.appendChild(timerPanel);
 const toolPanels=Array.from(mount.querySelectorAll('.tools-wrap > .tools-panel'));
 const settingsPanel=toolPanels[0],recordsPanel=toolPanels[1],gardenPanel=mount.querySelector('.garden-panel');
-if(settingsPanel)pageMap.settings.appendChild(settingsPanel);if(recordsPanel)pageMap.records.appendChild(recordsPanel);if(gardenPanel)pageMap.garden.appendChild(gardenPanel);
+if(settingsPanel)pageMap.settings.appendChild(settingsPanel);if(recordsPanel)pageMap.records.appendChild(recordsPanel);if(toolPanels[2])pageMap.records.appendChild(toolPanels[2]);if(gardenPanel)pageMap.garden.appendChild(gardenPanel);
 const emptyToolsWrap=mount.querySelector('.tools-wrap');if(emptyToolsWrap&&!emptyToolsWrap.children.length)emptyToolsWrap.remove();
 const syncPanel=document.querySelector('.sync-panel');if(syncPanel)pageMap.settings.appendChild(syncPanel);
 const subjectRow=settingsPanel&&settingsPanel.querySelector('.subject-row');if(subjectRow&&timerPanel){const actions=timerPanel.querySelector('.actions');if(actions)actions.insertAdjacentElement('afterend',subjectRow);}
