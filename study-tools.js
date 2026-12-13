@@ -26,7 +26,7 @@ mount.innerHTML =
 '<div class="record-field"><label for="manualMinutes">勉強時間（分）</label><input id="manualMinutes" type="number" min="1" max="1440" placeholder="例：90" required></div><div class="record-field"><label for="manualSubject">教科</label><input id="manualSubject" maxlength="20" placeholder="例：英語"></div>'+
 '<div class="record-field full"><label for="manualMemo">メモ（任意）</label><input id="manualMemo" maxlength="60" placeholder="例：数学の二次関数"></div><button class="record-submit" type="submit">記録を追加する</button></form></section></div>';
 
-mount.insertAdjacentHTML('beforeend',"<section class=\"tools-panel garden-panel\"><div class=\"tools-kicker\">LITTLE GARDEN</div><div class=\"garden-hero\"><div><div class=\"tools-title\">小さな植物園</div><p class=\"tools-sub\">自習タイマーで勉強した時間が、選んだ植物の成長につながります。</p></div><span class=\"garden-count\" id=\"gardenBloomCount\">0 / 7</span></div><div id=\"gardenCurrent\"></div><div class=\"garden-seeds\" id=\"gardenSeeds\"></div><div class=\"chart-title\" style=\"margin-top:18px\">咲いた花のカード</div><div class=\"garden-collection\" id=\"gardenCollection\"></div><p class=\"record-note\">成長に使われるのは自習タイマーの時間だけです。塾などの手動記録は植物の成長に加算されません。</p></section>");
+mount.insertAdjacentHTML('beforeend',"<section class=\"tools-panel garden-panel\"><div class=\"tools-kicker\">LITTLE GARDEN</div><div class=\"garden-hero\"><div><div class=\"tools-title\">小さな植物園</div><p class=\"tools-sub\">自習タイマーの累計勉強時間に応じて、植物とカードが増えていきます。</p></div><span class=\"garden-count\" id=\"gardenBloomCount\">0 / 7</span></div><div id=\"gardenCurrent\"></div><div class=\"garden-seeds\" id=\"gardenSeeds\"></div><div class=\"chart-title\" style=\"margin-top:18px\">咲いた花のカード</div><div class=\"garden-collection\" id=\"gardenCollection\"></div><p class=\"record-note\">植物は自習タイマーの累計時間で解放されます。タイマーを終了しても、次の勉強に進んでも累計はリセットされません。</p></section>");
 
 /* Four separate app screens */
 const tabNav=document.createElement('nav');tabNav.className='study-tabs';tabNav.setAttribute('aria-label','メインメニュー');
@@ -132,27 +132,30 @@ const PLANTS=[
 {id:'hydrangea',name:'紫陽花',emoji:'🪻',time:1500,level:'難しい',card:'移ろう想い'},
 {id:'orchid',name:'胡蝶蘭',emoji:'🌺',time:2400,level:'とても難しい',card:'気品と祝福'}
 ];
-let garden={active:null,progress:{},blooms:[]};
-try{const saved=JSON.parse(localStorage.getItem(GARDEN_KEY)||'null');if(saved&&typeof saved==='object')garden={...garden,...saved};}catch(_){}
-garden.progress=garden.progress&&typeof garden.progress==='object'?garden.progress:{};
-garden.blooms=Array.isArray(garden.blooms)?garden.blooms:[];
-const saveGarden=()=>localStorage.setItem(GARDEN_KEY,JSON.stringify(garden));
+// Plant growth is based on the lifetime total, never on the current session.
 const plantById=id=>PLANTS.find(p=>p.id===id);
 function renderGarden(){
  const current=$('gardenCurrent');if(!current)return;
- $('gardenBloomCount').textContent=garden.blooms.length+' / '+PLANTS.length;
- if(garden.active){
-  const p=plantById(garden.active);if(!p){garden.active=null;return renderGarden();}
-  const sec=Math.max(0,Number(garden.progress[p.id])||0),need=p.time*60,done=sec>=need,rate=Math.min(100,sec/need*100);
-  current.innerHTML='<div class="pomo-box"><div class="garden-flower">'+(done?p.emoji:'🌱')+'</div><div style="text-align:center;font-size:13px;font-weight:700">'+escapeHtml(p.name)+(done?' が咲きました！':' を育てています')+'</div><div class="garden-progress"><i style="width:'+rate+'%"></i></div><div class="garden-meta"><span>'+fmt(Math.min(sec,need))+'</span><span>'+fmt(need)+' 必要</span></div>'+(done?'<div class="garden-empty">花が咲いたよ！カード「'+escapeHtml(p.card)+'」を獲得しました。</div>':'<div class="garden-meta" style="margin-top:9px"><span>栽培難易度：'+p.level+'</span><span>あと '+fmt(need-sec)+'</span></div>')+(done?'<button class="garden-action" id="gardenNext">次の植物を選ぶ</button>':'')+'</div>';
-  if(done)$('gardenNext').addEventListener('click',()=>{garden.active=null;saveGarden();renderGarden();});
- }else current.innerHTML='<div class="garden-empty">育てる植物を選んでね。勉強した時間で少しずつ成長するよ。</div>';
- $('gardenSeeds').innerHTML=PLANTS.map(p=>{const bloomed=garden.blooms.some(x=>x.plantId===p.id),active=garden.active===p.id;return '<button type="button" class="garden-seed '+(active?'active':'')+'" data-plant="'+p.id+'" '+(bloomed?'disabled':'')+'><span>'+(bloomed?'✓':p.emoji)+'</span><strong>'+p.name+'</strong><small>'+p.level+' ・ '+p.time+'分</small></button>';}).join('');
- $('gardenCollection').innerHTML='<article class="arcana-card"><div class="arcana-frame"><div class="arcana-number">0　—　THE FOOL</div><div class="arcana-art"><svg viewBox="0 0 180 210" role="img" aria-label="土から芽吹く小さな種"><defs><linearGradient id="seedGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4a56e"/><stop offset="1" stop-color="#8e7894"/></linearGradient></defs><path d="M90 166 C90 135 89 108 91 78" fill="none" stroke="#718c78" stroke-width="5" stroke-linecap="round"/><path d="M91 112 C59 112 46 91 50 73 C72 71 91 86 91 112Z" fill="#91ad91" stroke="#718c78" stroke-width="2"/><path d="M91 95 C91 65 113 48 137 53 C139 78 120 96 91 95Z" fill="#b1c6a4" stroke="#718c78" stroke-width="2"/><path d="M48 168 Q90 151 132 168" fill="none" stroke="#b18f70" stroke-width="3" stroke-linecap="round"/><path d="M59 174 Q90 163 121 174" fill="none" stroke="#c4a56e" stroke-width="1.5"/><ellipse cx="90" cy="153" rx="10" ry="14" fill="url(#seedGold)" transform="rotate(28 90 153)"/><path d="M90 164 Q82 178 73 184 M91 164 Q101 177 110 183" fill="none" stroke="#718c78" stroke-width="2" stroke-linecap="round"/><path d="M30 52 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4Z M146 117 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3Z" fill="#c4a56e"/><circle cx="90" cy="35" r="3" fill="#c4a56e"/><circle cx="42" cy="125" r="2" fill="#c4a56e"/><circle cx="140" cy="35" r="2" fill="#c4a56e"/></svg></div><div><div class="arcana-title">はじまりの種</div><div class="arcana-subtitle">THE SEED</div><div class="arcana-caption">まだ何者でもない。だから、何にでもなれる。</div></div></div></article>'+garden.blooms.map(x=>{const p=plantById(x.plantId);return p?'<div class="garden-card"><span>'+p.emoji+'</span><strong>'+p.name+'</strong><small>'+p.card+'</small></div>':'';}).join('');
+ const total=Math.max(0,Number(window.studyRoomTimer?.getState().totalSeconds)||0);
+ const unlocked=PLANTS.filter(p=>total>=p.time*60);
+ const next=PLANTS.find(p=>total<p.time*60);
+ $('gardenBloomCount').textContent=unlocked.length+' / '+PLANTS.length;
+ const nextHtml=next
+  ? '<div class="garden-flower">🌱</div><div style="text-align:center;font-size:13px;font-weight:700">次に育つ植物：'+escapeHtml(next.name)+'</div><div class="garden-progress"><i style="width:'+Math.min(100,total/(next.time*60)*100)+'%"></i></div><div class="garden-meta"><span>総勉強時間 '+fmt(total)+'</span><span>解放まで '+fmt(next.time*60-total)+'</span></div>'
+  : '<div class="garden-flower">🌸</div><div style="text-align:center;font-size:13px;font-weight:700">植物園の植物をすべて育てたよ！</div><div class="garden-meta"><span>総勉強時間 '+fmt(total)+'</span><span>全7種類解放</span></div>';
+ current.innerHTML='<div class="pomo-box">'+nextHtml+'<p class="record-note" style="text-align:center;margin-top:12px">勉強時間は毎回のタイマー終了後も累計されます。植物ごとに時間を貯め直す必要はありません。</p></div>';
+ $('gardenSeeds').innerHTML=PLANTS.map(p=>{
+  const done=total>=p.time*60;
+  return '<div class="garden-seed '+(done?'active':'')+'" aria-label="'+p.name+(done?' 解放済み':' 未解放')+'"><span>'+(done?p.emoji:'◇')+'</span><strong>'+p.name+'</strong><small>'+(done?'解放済み':'総勉強 '+fmt(p.time*60)+' で解放')+'</small></div>';
+ }).join('');
+ const starter='<article class="arcana-card"><div class="arcana-frame"><div class="arcana-number">0　—　THE FOOL</div><div class="arcana-art"><svg viewBox="0 0 180 210" role="img" aria-label="土から芽吹く小さな種"><defs><linearGradient id="seedGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4a56e"/><stop offset="1" stop-color="#8e7894"/></linearGradient></defs><path d="M90 166 C90 135 89 108 91 78" fill="none" stroke="#718c78" stroke-width="5" stroke-linecap="round"/><path d="M91 112 C59 112 46 91 50 73 C72 71 91 86 91 112Z" fill="#91ad91" stroke="#718c78" stroke-width="2"/><path d="M91 95 C91 65 113 48 137 53 C139 78 120 96 91 95Z" fill="#b1c6a4" stroke="#718c78" stroke-width="2"/><path d="M48 168 Q90 151 132 168" fill="none" stroke="#b18f70" stroke-width="3" stroke-linecap="round"/><path d="M59 174 Q90 163 121 174" fill="none" stroke="#c4a56e" stroke-width="1.5"/><ellipse cx="90" cy="153" rx="10" ry="14" fill="url(#seedGold)" transform="rotate(28 90 153)"/><path d="M90 164 Q82 178 73 184 M91 164 Q101 177 110 183" fill="none" stroke="#718c78" stroke-width="2" stroke-linecap="round"/><path d="M30 52 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4Z M146 117 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3Z" fill="#c4a56e"/><circle cx="90" cy="35" r="3" fill="#c4a56e"/><circle cx="42" cy="125" r="2" fill="#c4a56e"/><circle cx="140" cy="35" r="2" fill="#c4a56e"/></svg></div><div><div class="arcana-title">はじまりの種</div><div class="arcana-subtitle">THE SEED</div><div class="arcana-caption">まだ何者でもない。だから、何にでもなれる。</div></div></div></article>';
+ $('gardenCollection').innerHTML=starter+unlocked.map(p=>'<div class="garden-card"><span>'+p.emoji+'</span><strong>'+p.name+'</strong><small>'+p.card+'</small></div>').join('');
 }
-$('gardenSeeds').addEventListener('click',e=>{const b=e.target.closest('[data-plant]');if(!b||b.disabled)return;garden.active=b.dataset.plant;garden.progress[garden.active]=Number(garden.progress[garden.active])||0;saveGarden();renderGarden();});
-let gardenLastTotal=window.studyRoomTimer?window.studyRoomTimer.getState().totalSeconds:0;
-setInterval(()=>{if(!window.studyRoomTimer)return;const total=window.studyRoomTimer.getState().totalSeconds,delta=Math.max(0,total-gardenLastTotal);gardenLastTotal=total;if(delta>0&&garden.active){const p=plantById(garden.active);if(!p)return;garden.progress[p.id]=(Number(garden.progress[p.id])||0)+delta;if(garden.progress[p.id]>=p.time*60&&!garden.blooms.some(x=>x.plantId===p.id)){garden.progress[p.id]=p.time*60;garden.blooms.push({plantId:p.id,bloomedAt:Date.now()});}saveGarden();renderGarden();}},1000);
+let gardenShownTotal=-1;
+setInterval(()=>{
+ if(!window.studyRoomTimer)return;
+ const total=window.studyRoomTimer.getState().totalSeconds;
+ if(total!==gardenShownTotal){gardenShownTotal=total;renderGarden();}
+},1000);
 renderGarden();
-
 })();
