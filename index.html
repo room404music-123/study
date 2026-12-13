@@ -379,6 +379,14 @@ body.vn-reading{overflow:hidden}
 @media(max-width:700px){
  .vn-portrait[data-character="芽衣"]{width:min(72%,440px);height:73%;bottom:19%}
 }
+
+/* Keep the supplied transparent portrait at a sensible native-size scale. */
+.vn-portrait[data-character="芽衣"]{width:min(34%,320px);height:min(56%,360px);left:36%;bottom:17%}
+.vn-portrait[data-character="芽衣"] .mei-standing-sprite{width:100%;height:100%;object-fit:contain;object-position:center bottom}
+@media(max-width:700px){
+ .vn-portrait[data-character="芽衣"]{width:min(78%,300px);height:min(58%,320px);left:36%;bottom:19%}
+}
+
 </style>
 </head>
 <body>
