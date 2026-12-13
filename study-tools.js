@@ -11,7 +11,8 @@ mount.innerHTML =
 '<div class="subject-row"><label for="autoSubject">今回の教科（自動記録に反映）</label><input id="autoSubject" maxlength="20" placeholder="例：数学、英語、理科"></div>'+
 '<div class="pomo-box"><div class="pomo-top"><span class="pomo-phase" id="pomoPhase">FOCUS / 集中</span><span class="pomo-round" id="pomoRound">0 / 4 セット</span></div><div class="pomo-clock" id="pomoClock">25:00</div>'+
 '<div class="pomo-controls"><button class="btn btn-primary" id="pomoStart">開始</button><button class="btn btn-secondary" id="pomoPause">一時停止</button><button class="btn btn-secondary" id="pomoStop">終了</button></div>'+
-'<div class="pomo-settings"><div><label for="pomoFocus">集中（分）</label><input id="pomoFocus" type="number" min="1" max="180" value="25"></div><div><label for="pomoBreak">休憩（分）</label><input id="pomoBreak" type="number" min="1" max="60" value="5"></div><div><label for="pomoLong">長い休憩（分）</label><input id="pomoLong" type="number" min="1" max="90" value="15"></div></div></div></section>'+
+'<div class="pomo-settings"><div><label for="pomoFocus">集中（分）</label><input id="pomoFocus" type="number" min="1" max="180" value="25"></div><div><label for="pomoBreak">休憩（分）</label><input id="pomoBreak" type="number" min="1" max="60" value="5"></div><div><label for="pomoLong">長い休憩（分）</label><input id="pomoLong" type="number" min="1" max="90" value="15"></div></div>'+
+'<div class="cycle-editor"><div class="cycle-editor-title">サイクルを管理</div><label for="pomoCycleSelect">使用するサイクル</label><select id="pomoCycleSelect"></select><div class="cycle-editor-grid"><div><label for="pomoCycleName">サイクル名</label><input id="pomoCycleName" maxlength="20" value="ポモドーロ"></div><div><label for="pomoRounds">集中セット数</label><input id="pomoRounds" type="number" min="1" max="12" value="4"></div></div><button class="cycle-add" type="button" id="pomoAddCycle">現在の設定を新しいサイクルとして追加</button><p class="cycle-hint">集中・短い休憩・長い休憩の時間とセット数を組み合わせて、自分用のサイクルを複数保存できます。</p></div></div></section>'+
 '<section class="tools-panel"><div class="tools-heading"><div><div class="tools-kicker">STUDY RECORD</div><h2>勉強の記録</h2></div><span>YOUR HISTORY</span></div>'+
 '<div class="record-summary"><div class="record-stat"><small>今日</small><strong id="sumToday">0分</strong></div><div class="record-stat"><small>今週</small><strong id="sumWeek">0時間</strong></div><div class="record-stat"><small>今月</small><strong id="sumMonth">0時間</strong></div></div>'+
 '<div class="chart-card"><div class="chart-title">直近7日間の勉強時間</div><div class="week-chart" id="weekChart"></div><div class="chart-legend"><span class="legend-item"><i class="legend-dot" style="background:#b66d62"></i>自習</span><span class="legend-item"><i class="legend-dot" style="background:#718779"></i>塾</span><span class="legend-item"><i class="legend-dot" style="background:#c9b7a4"></i>その他</span></div></div>'+
@@ -26,6 +27,24 @@ mount.innerHTML =
 '<div class="record-field full"><label for="manualMemo">メモ（任意）</label><input id="manualMemo" maxlength="60" placeholder="例：数学の二次関数"></div><button class="record-submit" type="submit">記録を追加する</button></form></section></div>';
 
 mount.insertAdjacentHTML('beforeend',"<section class=\"tools-panel garden-panel\"><div class=\"tools-kicker\">LITTLE GARDEN</div><div class=\"garden-hero\"><div><div class=\"tools-title\">小さな植物園</div><p class=\"tools-sub\">自習タイマーで勉強した時間が、選んだ植物の成長につながります。</p></div><span class=\"garden-count\" id=\"gardenBloomCount\">0 / 7</span></div><div id=\"gardenCurrent\"></div><div class=\"garden-seeds\" id=\"gardenSeeds\"></div><div class=\"chart-title\" style=\"margin-top:18px\">咲いた花のカード</div><div class=\"garden-collection\" id=\"gardenCollection\"></div><p class=\"record-note\">成長に使われるのは自習タイマーの時間だけです。塾などの手動記録は植物の成長に加算されません。</p></section>");
+
+/* Four separate app screens */
+const tabNav=document.createElement('nav');tabNav.className='study-tabs';tabNav.setAttribute('aria-label','メインメニュー');
+const tabDefs=[['timer','タイマー','◷'],['records','勉強記録','▥'],['settings','サイクル設定','⚙'],['garden','植物園・カード','✿']];
+tabNav.innerHTML=tabDefs.map(([id,label,icon],n)=>'<button type="button" class="study-tab '+(n===0?'active':'')+'" data-screen="'+id+'"><span>'+icon+'</span><small>'+label+'</small></button>').join('');
+const pages=document.createElement('div');pages.className='study-screens';
+const pageMap={};tabDefs.forEach(([id])=>{const el=document.createElement('section');el.className='study-screen';el.dataset.page=id;el.hidden=id!=='timer';pages.appendChild(el);pageMap[id]=el;});
+mount.parentNode.insertBefore(tabNav,mount);mount.appendChild(pages);
+const timerPanel=document.querySelector('.timer-panel');if(timerPanel)pageMap.timer.appendChild(timerPanel);
+const toolPanels=Array.from(mount.querySelectorAll('.tools-wrap > .tools-panel'));
+const settingsPanel=toolPanels[0],recordsPanel=toolPanels[1],gardenPanel=mount.querySelector('.garden-panel');
+if(settingsPanel)pageMap.settings.appendChild(settingsPanel);if(recordsPanel)pageMap.records.appendChild(recordsPanel);if(gardenPanel)pageMap.garden.appendChild(gardenPanel);
+const syncPanel=document.querySelector('.sync-panel');if(syncPanel)pageMap.settings.appendChild(syncPanel);
+const subjectRow=settingsPanel&&settingsPanel.querySelector('.subject-row');if(subjectRow&&timerPanel){const actions=timerPanel.querySelector('.actions');if(actions)actions.insertAdjacentElement('afterend',subjectRow);}
+function showScreen(id){Object.entries(pageMap).forEach(([key,el])=>{el.hidden=key!==id;});tabNav.querySelectorAll('[data-screen]').forEach(b=>b.classList.toggle('active',b.dataset.screen===id));}
+tabNav.addEventListener('click',e=>{const b=e.target.closest('[data-screen]');if(b)showScreen(b.dataset.screen);});
+const tabStyle=document.createElement('style');tabStyle.textContent='.study-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 13px;padding:6px;background:#eee9e2;border-radius:15px;position:sticky;top:5px;z-index:20}.study-tab{border:0;border-radius:11px;background:transparent;color:var(--muted);padding:9px 3px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}.study-tab>span{font-size:18px;line-height:1}.study-tab small{font-size:9px;white-space:nowrap}.study-tab.active{background:#fffdfa;color:var(--ink);box-shadow:0 2px 8px #0000000d}.study-screen[hidden]{display:none!important}.study-screen>.tools-panel,.study-screen>.timer-panel{margin-bottom:0}.study-screen>.tools-panel+.tools-panel{margin-top:12px}.cycle-editor{margin-top:14px;padding:13px;border:1px solid var(--line);border-radius:14px;background:#fffdfa}.cycle-editor-title{font-size:11px;font-weight:700;margin-bottom:9px}.cycle-editor select,.cycle-editor input{width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;padding:9px;background:white;color:var(--ink);font:12px sans-serif}.cycle-editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}.cycle-editor label{display:block;font-size:9px;color:var(--muted);margin-bottom:4px}.cycle-add{width:100%;margin-top:10px;border:0;border-radius:10px;background:#718779;color:white;padding:11px;font-size:11px;font-weight:700}.cycle-hint{font-size:9px;color:var(--muted);line-height:1.6;margin-top:7px}@media(max-width:360px){.study-tabs{gap:3px}.study-tab small{font-size:8px}}';document.head.appendChild(tabStyle);
+
 const $=id=>document.getElementById(id);
 const localDate=(date=new Date())=>{const d=new Date(date.getTime()-date.getTimezoneOffset()*60000);return d.toISOString().slice(0,10);};
 const dateFromKey=key=>new Date(key+'T12:00:00');
@@ -65,21 +84,40 @@ $('recordList').addEventListener('click',e=>{const b=e.target.closest('[data-del
 document.querySelectorAll('[data-record-tab]').forEach(b=>b.addEventListener('click',()=>{currentTab=b.dataset.recordTab;document.querySelectorAll('[data-record-tab]').forEach(x=>x.classList.toggle('active',x===b));renderRecords();}));
 window.addEventListener('studyroom:session-finished',e=>{const seconds=Math.max(0,Number(e.detail&&e.detail.seconds)||0);if(!seconds)return;addRecord({id:'self-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),type:'self',date:localDate(),seconds,subject:$('autoSubject').value.trim(),memo:'タイマー記録',createdAt:Date.now()});});
 
-// Pomodoro: only focus intervals run the main timer.
-let phase='focus',running=false,deadline=0,remaining=1500,rounds=0,ticker=null,settings={focus:25,short:5,long:15};
-try{settings=Object.assign(settings,JSON.parse(localStorage.getItem(POMO_KEY)||'{}'));}catch(_){}
-$('pomoFocus').value=settings.focus;$('pomoBreak').value=settings.short;$('pomoLong').value=settings.long;
+// Pomodoro cycles: user can keep multiple named focus/break presets.
+let phase='focus',running=false,deadline=0,remaining=1500,rounds=0,ticker=null;
+let settings={focus:25,short:5,long:15,rounds:4,name:'ポモドーロ',id:'cycle-default'};
+let cycles=[];
+try{
+ const saved=JSON.parse(localStorage.getItem(POMO_KEY)||'null');
+ if(saved&&Array.isArray(saved.cycles)&&saved.cycles.length){cycles=saved.cycles;settings=cycles.find(c=>c.id===saved.activeId)||cycles[0];}
+ else if(saved&&saved.focus){settings={...settings,...saved};cycles=[{...settings,id:'cycle-default',name:'ポモドーロ'}];}
+}catch(_){}
+if(!cycles.length)cycles=[{...settings}];
+let activeCycleId=settings.id||cycles[0].id;
 const safe=(id,def,max)=>Math.max(1,Math.min(max,Math.floor(Number($(id).value)||def)));
-const persist=()=>{settings={focus:safe('pomoFocus',25,180),short:safe('pomoBreak',5,60),long:safe('pomoLong',15,90)};localStorage.setItem(POMO_KEY,JSON.stringify(settings));};
+function writeCycleFields(c){$('pomoCycleName').value=c.name||'マイサイクル';$('pomoFocus').value=c.focus;$('pomoBreak').value=c.short;$('pomoLong').value=c.long;$('pomoRounds').value=c.rounds||4;}
+function refreshCycleSelect(){$('pomoCycleSelect').innerHTML=cycles.map(c=>'<option value="'+escapeHtml(c.id)+'">'+escapeHtml(c.name)+'</option>').join('');$('pomoCycleSelect').value=activeCycleId;}
+function readCycleFields(id){return {id,name:$('pomoCycleName').value.trim()||'マイサイクル',focus:safe('pomoFocus',25,180),short:safe('pomoBreak',5,60),long:safe('pomoLong',15,90),rounds:safe('pomoRounds',4,12)};}
+function persist(){
+ const updated=readCycleFields(activeCycleId),idx=cycles.findIndex(c=>c.id===activeCycleId);
+ if(idx>=0)cycles[idx]=updated;else cycles.push(updated);
+ settings=updated;localStorage.setItem(POMO_KEY,JSON.stringify({cycles,activeId:activeCycleId}));
+ refreshCycleSelect();
+}
+function loadCycle(id){const c=cycles.find(x=>x.id===id);if(!c)return;activeCycleId=id;settings=c;writeCycleFields(c);refreshCycleSelect();if(!running&&phase==='focus'){remaining=settings.focus*60;show();}}
+writeCycleFields(settings);refreshCycleSelect();
+$('pomoCycleSelect').addEventListener('change',()=>{persist();loadCycle($('pomoCycleSelect').value);});
+$('pomoAddCycle').addEventListener('click',()=>{persist();const clone={...readCycleFields(activeCycleId),id:'cycle-'+Date.now(),name:$('pomoCycleName').value.trim()||'新しいサイクル'};cycles.push(clone);activeCycleId=clone.id;settings=clone;localStorage.setItem(POMO_KEY,JSON.stringify({cycles,activeId:activeCycleId}));writeCycleFields(clone);refreshCycleSelect();if(!running&&phase==='focus'){remaining=settings.focus*60;show();}});
 const duration=()=>phase==='focus'?settings.focus*60:phase==='long'?settings.long*60:settings.short*60;
-const show=()=>{$('pomoClock').textContent=String(Math.floor(Math.max(0,Math.ceil(remaining))/60)).padStart(2,'0')+':'+String(Math.max(0,Math.ceil(remaining))%60).padStart(2,'0');$('pomoPhase').textContent=phase==='focus'?'FOCUS / 集中':phase==='long'?'LONG BREAK / 長い休憩':'BREAK / 休憩';$('pomoRound').textContent=rounds+' / 4 セット';$('pomoStart').textContent=running?'実行中':'開始・再開';};
+const show=()=>{$('pomoClock').textContent=String(Math.floor(Math.max(0,Math.ceil(remaining))/60)).padStart(2,'0')+':'+String(Math.max(0,Math.ceil(remaining))%60).padStart(2,'0');$('pomoPhase').textContent=phase==='focus'?'FOCUS / 集中':phase==='long'?'LONG BREAK / 長い休憩':'BREAK / 休憩';$('pomoRound').textContent=rounds+' / '+settings.rounds+' セット';$('pomoStart').textContent=running?'実行中':'開始・再開';};
 const stopTicker=()=>{if(ticker)clearInterval(ticker);ticker=null;};
 function startTicker(){stopTicker();deadline=Date.now()+remaining*1000;ticker=setInterval(()=>{remaining=Math.max(0,(deadline-Date.now())/1000);show();if(remaining<=0)completePhase();},250);}
-function completePhase(){stopTicker();running=false;if(phase==='focus'){window.studyRoomTimer.pause();rounds++;phase=rounds>=4?'long':'break';}else{if(phase==='long')rounds=0;phase='focus';window.studyRoomTimer.start();}remaining=duration();show();running=true;startTicker();}
+function completePhase(){stopTicker();running=false;if(phase==='focus'){window.studyRoomTimer.pause();rounds++;phase=rounds>=settings.rounds?'long':'break';}else{if(phase==='long')rounds=0;phase='focus';window.studyRoomTimer.start();}remaining=duration();show();running=true;startTicker();}
 $('pomoStart').addEventListener('click',()=>{if(running)return;persist();if(remaining<=0)remaining=duration();running=true;if(phase==='focus')window.studyRoomTimer.start();show();startTicker();});
 $('pomoPause').addEventListener('click',()=>{if(!running)return;remaining=Math.max(0,(deadline-Date.now())/1000);running=false;stopTicker();if(phase==='focus')window.studyRoomTimer.pause();show();});
 $('pomoStop').addEventListener('click',()=>{const wasFocus=phase==='focus'&&running;running=false;stopTicker();if(wasFocus)window.studyRoomTimer.pause();window.studyRoomTimer.finish();phase='focus';rounds=0;remaining=settings.focus*60;show();});
-['pomoFocus','pomoBreak','pomoLong'].forEach(id=>$(id).addEventListener('change',()=>{persist();if(!running&&phase==='focus'){remaining=settings.focus*60;show();}}));
+['pomoFocus','pomoBreak','pomoLong','pomoRounds','pomoCycleName'].forEach(id=>$(id).addEventListener('change',()=>{if(!running){persist();if(phase==='focus'){remaining=settings.focus*60;show();}}}));
 remaining=settings.focus*60;show();renderRecords();
 
 // Garden: only newly accumulated self-study timer seconds grow the selected plant.
