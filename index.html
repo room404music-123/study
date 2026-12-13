@@ -365,6 +365,18 @@ body.vn-reading{overflow:hidden}
 .vn-stage.has-still .vn-still-image{display:block}
 .vn-stage.has-still .vn-light,.vn-stage.has-still .vn-window,.vn-stage.has-still .vn-portrait{display:none!important}
 .vn-stage.has-still .vn-dialogue{display:block!important;z-index:20}
+
+/* Mei's independent visual-novel sprite. */
+.vn-portrait[data-character="芽衣"]{left:50%;bottom:17%;width:min(48%,520px);height:78%;filter:drop-shadow(0 12px 22px rgba(45,35,55,.13))}
+.vn-portrait[data-character="芽衣"] .mei-standing-sprite{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.vn-portrait .mei-standing-sprite{display:none}
+.vn-portrait[data-character="芽衣"] .vn-ponytail,
+.vn-portrait[data-character="芽衣"] .vn-body,
+.vn-portrait[data-character="芽衣"] .vn-face,
+.vn-portrait[data-character="芽衣"] .vn-hair{display:none!important}
+@media(max-width:700px){
+ .vn-portrait[data-character="芽衣"]{width:min(72%,440px);height:73%;bottom:19%}
+}
 </style>
 </head>
 <body>
@@ -401,7 +413,7 @@ body.vn-reading{overflow:hidden}
   <div class="vn-stage" id="vnStage" data-bg="school">
     <img class="vn-still-image" id="vnStillImage" src="/study/IMG_6080.png" alt="入学式の日の芽衣" hidden>
     <div class="vn-light"></div><div class="vn-window"></div>
-    <div class="vn-portrait" id="vnPortrait"><div class="vn-ponytail"></div><div class="vn-body"><i class="vn-collar"></i><i class="vn-ribbon"></i></div><div class="vn-face"><i class="vn-eyes"><b></b><b></b></i><i class="vn-blush"></i></div><div class="vn-hair"></div></div>
+    <div class="vn-portrait" id="vnPortrait"><img class="mei-standing-sprite" src="/study/assets/mei-standing.webp" alt="桜井芽衣の立ち絵"><div class="vn-ponytail"></div><div class="vn-body"><i class="vn-collar"></i><i class="vn-ribbon"></i></div><div class="vn-face"><i class="vn-eyes"><b></b><b></b></i><i class="vn-blush"></i></div><div class="vn-hair"></div></div>
     <div class="vn-scene-caption" id="vnSceneCaption"></div>
     <div class="vn-dialogue" id="vnDialogue">
       <div class="vn-speaker" id="vnSpeaker">芽衣</div>
