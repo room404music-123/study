@@ -19,7 +19,7 @@ mount.innerHTML =
 '<div class="chart-card"><div class="chart-title">教科別の勉強時間</div><div class="subject-bars" id="subjectChart"></div></div>'+
 '<div class="chart-card"><div class="chart-title">30日間の勉強カレンダー</div><div class="heatmap" id="heatmap"></div><div class="record-note">色が濃い日ほど勉強時間が長いよ。</div></div>'+
 '<div class="record-tabs"><button class="record-tab active" data-record-tab="all">すべて</button><button class="record-tab" data-record-tab="self">自習</button><button class="record-tab" data-record-tab="cram">塾・その他</button></div><div class="record-list" id="recordList"></div>'+
-'<p class="record-note">タイマーで終了した自習は自動記録。塾などは下から追加できます。ストーリー解放に使う時間は、これまで通りタイマーの自習時間だけです。</p></section>'+
+'<p class="record-note">タイマーで終了した自習は自動記録。塾などは下から追加できます。ストーリー解放に使う時間はタイマーの自習時間だけです。記録データの端末間同期はまだ未対応です。</p></section>'+
 '<section class="tools-panel"><div class="tools-kicker">ADD A RECORD</div><div class="tools-title">勉強時間を追加</div><p class="tools-sub">塾や学校など、タイマーを使わなかった勉強を記録できます。</p>'+
 '<form class="record-form" id="manualRecordForm"><div class="record-field"><label for="manualDate">日付</label><input id="manualDate" type="date" required></div><div class="record-field"><label for="manualCategory">種類</label><select id="manualCategory"><option value="cram">塾</option><option value="other">その他</option></select></div>'+
 '<div class="record-field"><label for="manualMinutes">勉強時間（分）</label><input id="manualMinutes" type="number" min="1" max="1440" placeholder="例：90" required></div><div class="record-field"><label for="manualSubject">教科</label><input id="manualSubject" maxlength="20" placeholder="例：英語"></div>'+
